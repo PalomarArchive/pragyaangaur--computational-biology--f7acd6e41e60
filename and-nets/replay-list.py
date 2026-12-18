@@ -22,7 +22,9 @@ def replay(record):
         formula=build(n,True,record.get('faces',1),True,max_cycle=record.get('max_cycle'),
                       reduce=record.get('reduce',True),anchor=(k,d),signature=record.get('signature',False),
                       bad_anchor=record.get('bad_anchor',False),switch_unary=record.get('switch_unary',False),
-                      shortest_anchor=record.get('shortest_anchor',False))
+                      shortest_anchor=record.get('shortest_anchor',False),
+                      positive_closure=record.get('positive_closure',False),
+                      context_reduce=record.get('context_reduce',False))
         formula.write(cnf)
         if digest(cnf)!=record['cnf_sha256']:
             raise RuntimeError(f'CNF checksum mismatch for {n},{k},{d}')

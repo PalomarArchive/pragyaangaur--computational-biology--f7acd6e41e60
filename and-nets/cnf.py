@@ -101,7 +101,7 @@ def structured_cycles(n, base, max_cycle=None, signed=False):
         yield from visit([start])
 
 
-def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None, reduce=False, anchor=None, near=None, distance=0, local_rank=False, base=None, anchor_sign=None, signature=False, feedback=None, bad_anchor=False, switch_unary=False, shortest_anchor=False, context_reduce=False):
+def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None, reduce=False, anchor=None, near=None, distance=0, local_rank=False, base=None, anchor_sign=None, signature=False, feedback=None, bad_anchor=False, switch_unary=False, shortest_anchor=False, context_reduce=False, positive_closure=False, positive_order=False, collapsed=False):
     cnf = CNF()
     p = [[cnf.var() for _ in range(n)] for _ in range(n)]
     m = [[cnf.var() for _ in range(n)] for _ in range(n)]
@@ -152,6 +152,20 @@ def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None,
             cnf.add(*mismatch)
             mismatches.append(mismatch)
             outputs.append(output)
+    if collapsed:
+        assert positive_order
+        # Expand the positive dependencies in topological order. Fixed points
+        # of the resulting negative-only network are exactly the original ones.
+        inherited = []
+        for i in range(n):
+            row = [cnf.either([m[i][j]] + [cnf.both((p[i][k], inherited[k][j]))
+                                         for k in range(i)]) for j in range(n)]
+            inherited.append(row)
+            cnf.add(-row[i])
+        for x in range(1 << n):
+            match = [cnf.both(-inherited[i][j] for j in range(n) if x & (1 << j))
+                     for i in range(n)]
+            cnf.add(*(-match[i] if x & (1 << i) else match[i] for i in range(n)))
     if faces:
         assert minimal
         for k in range(1,faces+1):
@@ -172,6 +186,27 @@ def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None,
             cnf.add(*(m[i][j] for i in range(n)))
             atleast_two = cnf.unary_count(edge[j])[1]
             cnf.add(atleast_two,*(p[i][j] for i in range(n)))
+    if positive_order:
+        assert minimal and anchor is None and near is None and split is None
+        for i in range(n):
+            for j in range(i,n):
+                cnf.add(-p[i][j])
+    if positive_closure:
+        assert minimal
+        # A transitive superset of positive reachability must be irreflexive.
+        ancestor = [[cnf.var() for _ in range(n)] for _ in range(n)]
+        for i in range(n):
+            cnf.add(-ancestor[i][i])
+            for j in range(n):
+                cnf.add(-p[i][j], ancestor[i][j])
+                for k in range(n):
+                    cnf.add(-ancestor[i][j], -ancestor[j][k], ancestor[i][k])
+        for i in range(n):
+            # Every vertex and all of its positive ancestors can be true together.
+            closure = [cnf.true if i == j else ancestor[i][j] for j in range(n)]
+            for j in range(n):
+                for k in range(n):
+                    cnf.add(-closure[j], -closure[k], -m[j][k])
     if context_reduce:
         assert minimal
         for v in range(n):
@@ -241,7 +276,7 @@ def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None,
     # Simultaneous relabeling permits sorting by numbers of positive and negative inputs.
     pc = [cnf.unary_count(r) for r in p]
     mc = [cnf.unary_count(r) for r in m]
-    sort_start=n if near is not None or split is not None else (anchor[0]+1 if anchor else 0)
+    sort_start=n if near is not None or split is not None or positive_order else (anchor[0]+1 if anchor else 0)
     for i in range(sort_start,n-1):
         prefix = cnf.true
         if signature:
@@ -328,7 +363,10 @@ if __name__ == '__main__':
     parser.add_argument('--switch-unary',action='store_true')
     parser.add_argument('--shortest-anchor',action='store_true')
     parser.add_argument('--context-reduce',action='store_true')
+    parser.add_argument('--positive-closure',action='store_true')
+    parser.add_argument('--positive-order',action='store_true')
+    parser.add_argument('--collapsed',action='store_true')
     args=parser.parse_args()
-    cnf=build(args.n,not args.general,args.faces,args.enhanced,args.max_cycle,args.copies,args.reduce,args.anchor,json.loads(args.near.read_text())['rows'] if args.near else None,args.distance,args.local_rank,args.base,args.anchor_sign,args.signature,args.feedback,args.bad_anchor,args.switch_unary,args.shortest_anchor,args.context_reduce)
+    cnf=build(args.n,not args.general,args.faces,args.enhanced,args.max_cycle,args.copies,args.reduce,args.anchor,json.loads(args.near.read_text())['rows'] if args.near else None,args.distance,args.local_rank,args.base,args.anchor_sign,args.signature,args.feedback,args.bad_anchor,args.switch_unary,args.shortest_anchor,args.context_reduce,args.positive_closure,args.positive_order,args.collapsed)
     cnf.write(args.output)
     print(f'{args.n}: {cnf.variables} variables, {len(cnf.clauses)} clauses')

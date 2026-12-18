@@ -11,12 +11,12 @@ from duplicate import read_model
 from verify import inspect, masks
 
 
-def solve_case(n, k, d, deadline, timeout, root, faces, reduced, signature, max_cycle, bad_anchor, switch_unary, shortest_anchor):
+def solve_case(n, k, d, deadline, timeout, root, faces, reduced, signature, max_cycle, bad_anchor, switch_unary, shortest_anchor, positive_closure, context_reduce):
     prefix = root / f'{n}-{k}-{d}'
     filename = prefix.with_suffix('.cnf')
     logfile = prefix.with_suffix('.log')
     started = time.monotonic()
-    cnf = build(n, True, faces, True, max_cycle=max_cycle, reduce=reduced, anchor=(k,d), signature=signature, bad_anchor=bad_anchor, switch_unary=switch_unary, shortest_anchor=shortest_anchor)
+    cnf = build(n, True, faces, True, max_cycle=max_cycle, reduce=reduced, anchor=(k,d), signature=signature, bad_anchor=bad_anchor, switch_unary=switch_unary, shortest_anchor=shortest_anchor, positive_closure=positive_closure, context_reduce=context_reduce)
     cnf.write(filename)
     remaining = min(timeout, max(1, int(deadline-time.monotonic())))
     with logfile.open('w') as stream:
@@ -28,7 +28,7 @@ def solve_case(n, k, d, deadline, timeout, root, faces, reduced, signature, max_
             (root / f'witness-{n}-{k}-{d}.json').write_text(json.dumps({'dimension':n,'rows':rows},indent=2)+'\n')
         elif max_cycle is None:
             raise ValueError('Invalid SAT model for the full cycle encoding')
-    return {'length':k,'distance':d,'status':result.returncode,'seconds':round(time.monotonic()-started,2),'faces':faces,'reduce':reduced,'signature':signature,'max_cycle':max_cycle,'bad_anchor':bad_anchor,'switch_unary':switch_unary,'shortest_anchor':shortest_anchor}
+    return {'length':k,'distance':d,'status':result.returncode,'seconds':round(time.monotonic()-started,2),'faces':faces,'reduce':reduced,'signature':signature,'max_cycle':max_cycle,'bad_anchor':bad_anchor,'switch_unary':switch_unary,'shortest_anchor':shortest_anchor,'positive_closure':positive_closure,'context_reduce':context_reduce}
 
 
 if __name__ == '__main__':
@@ -46,6 +46,8 @@ if __name__ == '__main__':
     parser.add_argument('--switch-unary',action='store_true')
     parser.add_argument('--shortest-anchor',action='store_true')
     parser.add_argument('--length-min',type=int,default=2)
+    parser.add_argument('--positive-closure',action='store_true')
+    parser.add_argument('--context-reduce',action='store_true')
     parser.add_argument('--output',type=Path,required=True)
     args=parser.parse_args()
     args.output.mkdir(parents=True,exist_ok=True)
@@ -55,7 +57,7 @@ if __name__ == '__main__':
         done={(r['length'],r['distance']) for r in json.loads(args.skip_results.read_text()) if r['status']==20}
         cases=[c for c in cases if c not in done]
     with concurrent.futures.ProcessPoolExecutor(max_workers=args.workers) as executor:
-        futures={executor.submit(solve_case,args.n,k,d,deadline,args.timeout,args.output,args.faces,args.reduce,args.signature,args.max_cycle,args.bad_anchor,args.switch_unary,args.shortest_anchor):(k,d) for k,d in cases}
+        futures={executor.submit(solve_case,args.n,k,d,deadline,args.timeout,args.output,args.faces,args.reduce,args.signature,args.max_cycle,args.bad_anchor,args.switch_unary,args.shortest_anchor,args.positive_closure,args.context_reduce):(k,d) for k,d in cases}
         results=[]
         for future in concurrent.futures.as_completed(futures):
             result=future.result();results.append(result)

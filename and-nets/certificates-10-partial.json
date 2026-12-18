@@ -1,0 +1,19 @@
+[
+  {
+    "dimension": 10,
+    "length": 2,
+    "distance": 1,
+    "faces": 1,
+    "reduce": true,
+    "variables": 241902,
+    "clauses": 946706,
+    "cnf_sha256": "32a5bdb80cdd0f628fdde17aa0a3aa56db6c3765bcbf9990be4602c337fd848f",
+    "signature": true,
+    "max_cycle": 6,
+    "switch_unary": true,
+    "shortest_anchor": true,
+    "proof_format": "binary",
+    "lrat_sha256": "6711dc768f548016c694f5e79a0817cbae1d24e1b6db6ce4c02a58179b4cfffa",
+    "lean_checker": "LRAT certificate verified (946706 clauses, 90266 actions)"
+  }
+]
