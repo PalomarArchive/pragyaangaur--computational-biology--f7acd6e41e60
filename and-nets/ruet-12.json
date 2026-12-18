@@ -1,0 +1,89 @@
+{
+  "dimension": 12,
+  "rows": [
+    {
+      "positive": [],
+      "negative": [
+        2,
+        9,
+        10
+      ]
+    },
+    {
+      "positive": [],
+      "negative": [
+        4,
+        3,
+        11
+      ]
+    },
+    {
+      "positive": [],
+      "negative": [
+        0,
+        5,
+        6
+      ]
+    },
+    {
+      "positive": [],
+      "negative": [
+        1,
+        7,
+        8
+      ]
+    },
+    {
+      "positive": [
+        0,
+        5
+      ],
+      "negative": []
+    },
+    {
+      "positive": [
+        0
+      ],
+      "negative": []
+    },
+    {
+      "positive": [
+        1,
+        7
+      ],
+      "negative": []
+    },
+    {
+      "positive": [
+        1
+      ],
+      "negative": []
+    },
+    {
+      "positive": [
+        2,
+        9
+      ],
+      "negative": []
+    },
+    {
+      "positive": [
+        2
+      ],
+      "negative": []
+    },
+    {
+      "positive": [
+        3,
+        11
+      ],
+      "negative": []
+    },
+    {
+      "positive": [
+        3
+      ],
+      "negative": []
+    }
+  ]
+}

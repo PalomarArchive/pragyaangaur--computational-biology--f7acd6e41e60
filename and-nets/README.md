@@ -1,0 +1,14 @@
+# Minimum dimension of a fixed-point-free and-net without local negative cycles
+
+An and-net is a Boolean network whose component functions are conjunctions of positive or negative literals. The question is the least dimension in which such a network can avoid both a fixed point and a negative cycle in every local interaction graph. Ruet's construction has dimension twelve. Tonello, Farcot and Chaouiya exclude all Boolean networks of dimensions up to five. The catalogue entry is [Left to Solve](https://lefttosolve.com/biology/p/and-net-no-local-negative-cycle-no-fixed-point-min-dimension).
+
+The current searches exclude dimensions six and seven through SAT certificates. An exact derivative checker has reproduced Ruet's dimension-twelve witness. Further search for smaller witnesses is active.
+
+- [Ruet (2016)](https://arxiv.org/abs/1512.01573), Negative local feedbacks in Boolean networks.
+- [Tonello, Farcot and Chaouiya (2018)](https://arxiv.org/abs/1803.02095), Local negative circuits and cyclic attractors in Boolean networks with at most five components.
+
+## Replay
+
+The lower-bound encoding and its correctness argument are in [encoding.md](encoding.md). Run `./replay.sh 6` and `./replay.sh 7` from this directory with CaDiCaL 3.0.1 and the repository's Lean toolchain. Each command regenerates the DIMACS formula and its LRAT certificate, then rechecks the certificate using Lean's independently verified LRAT checker. The hashes and audit results are recorded in [certificates.json](certificates.json).
+
+Run `python3 verify.py ruet-12.json` to check the known upper-bound witness by evaluating every state and every local graph. The current certified interval is $8\leq d_\wedge\leq12$.

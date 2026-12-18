@@ -1,0 +1,26 @@
+{
+  "cadical_version": "3.0.1",
+  "lean_version": "4.36.0",
+  "results": [
+    {
+      "dimension": 6,
+      "encoding": "general",
+      "variables": 4365,
+      "clauses": 15824,
+      "lrat_actions": 198904,
+      "cnf_sha256": "3400bca5ff6ca2c89fd94334ca9693906017a52009e5cdceb6203d90706d1e9d",
+      "lrat_sha256": "1d9ac0c40c3ac73f2204628e44ee023d6592e6053f209b02072cebbc0edadadb",
+      "lean_checker": "accepted"
+    },
+    {
+      "dimension": 7,
+      "encoding": "minimum counterexample",
+      "variables": 18390,
+      "clauses": 64901,
+      "lrat_actions": 2392135,
+      "cnf_sha256": "1a7610813fc2b285a3ab0c0e87af0f1717b4594edaee1b581bec33b48c8cda93",
+      "lrat_sha256": "973bf6860b405d62acd915c5b4df124ba04421635210d6993e5c75955a1c2c81",
+      "lean_checker": "accepted"
+    }
+  ]
+}
