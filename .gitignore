@@ -1,0 +1,6 @@
+AGENTS.md
+HANDOFF.md
+.lake/
+*.olean
+*.ilean
+.DS_Store
