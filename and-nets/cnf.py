@@ -101,7 +101,7 @@ def structured_cycles(n, base, max_cycle=None, signed=False):
         yield from visit([start])
 
 
-def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None, reduce=False, anchor=None, near=None, distance=0, local_rank=False, base=None, anchor_sign=None, signature=False, feedback=None, bad_anchor=False, switch_unary=False, shortest_anchor=False, context_reduce=False, positive_closure=False, positive_order=False, collapsed=False):
+def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None, reduce=False, anchor=None, near=None, distance=0, local_rank=False, base=None, anchor_sign=None, signature=False, feedback=None, bad_anchor=False, switch_unary=False, shortest_anchor=False, context_reduce=False, positive_closure=False, positive_order=False, collapsed=False, ancestor_order=False, positive_roots=None, positive_classes=None, symbolic_faces=False):
     cnf = CNF()
     p = [[cnf.var() for _ in range(n)] for _ in range(n)]
     m = [[cnf.var() for _ in range(n)] for _ in range(n)]
@@ -172,9 +172,21 @@ def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None,
             for fixed in itertools.combinations(range(n),k):
                 free = [i for i in range(n) if i not in fixed]
                 for values in itertools.product((0,1),repeat=k):
-                    face_base = sum(v<<i for i,v in zip(fixed,values))
-                    states = [face_base+sum(v<<i for i,v in zip(free,remaining)) for remaining in itertools.product((0,1),repeat=len(free))]
-                    cnf.add(*(cnf.both(-mismatches[x][i] for i in free) for x in states))
+                    if symbolic_faces:
+                        values_by_vertex = dict(zip(fixed,values))
+                        state = [cnf.var() if i in free else (cnf.true if values_by_vertex[i] else -cnf.true)
+                                 for i in range(n)]
+                        matches = [cnf.both([cnf.either((-p[i][j],state[j])) for j in range(n)] +
+                                            [cnf.either((-m[i][j],-state[j])) for j in range(n)])
+                                   for i in range(n)]
+                        for i in free:
+                            cnf.add(-state[i],matches[i])
+                            cnf.add(state[i],-matches[i])
+                        cnf.add(*(cnf.xor(state[i],matches[i]) for i in fixed))
+                    else:
+                        face_base = sum(v<<i for i,v in zip(fixed,values))
+                        states = [face_base+sum(v<<i for i,v in zip(free,remaining)) for remaining in itertools.product((0,1),repeat=len(free))]
+                        cnf.add(*(cnf.both(-mismatches[x][i] for i in free) for x in states))
     if minimal:
         # Every nonempty proper set has an outgoing edge (strong connectivity).
         for x in range(1,(1<<n)-1):
@@ -191,6 +203,26 @@ def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None,
         for i in range(n):
             for j in range(i,n):
                 cnf.add(-p[i][j])
+    if positive_classes is not None:
+        assert positive_order and not ancestor_order and positive_roots is None
+        assert all(size > 0 for size in positive_classes) and sum(positive_classes) == n
+        groups = [g for g,size in enumerate(positive_classes) for _ in range(size)]
+        for i in range(n):
+            for j in range(n):
+                if groups[i] != groups[j]:
+                    cnf.add(-p[i][j])
+            if i != groups.index(groups[i]):
+                cnf.add(*(p[i][j] for j in range(i) if groups[i] == groups[j]))
+    if positive_roots is not None:
+        assert positive_order and 0 < positive_roots <= n
+        for i in range(n):
+            if i < positive_roots:
+                for j in range(n):
+                    cnf.add(-p[i][j])
+            else:
+                cnf.add(*p[i])
+    if ancestor_order:
+        assert positive_order and positive_closure
     if positive_closure:
         assert minimal
         # A transitive superset of positive reachability must be irreflexive.
@@ -201,6 +233,15 @@ def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None,
                 cnf.add(-p[i][j], ancestor[i][j])
                 for k in range(n):
                     cnf.add(-ancestor[i][j], -ancestor[j][k], ancestor[i][k])
+        if ancestor_order:
+            counts = [cnf.unary_count(row) for row in ancestor]
+            negative_counts = [cnf.unary_count(row) for row in m]
+            for i in range(n-1):
+                for a,b in zip(counts[i], counts[i+1]):
+                    cnf.add(-a,b)
+                equal = cnf.both(-cnf.xor(a,b) for a,b in zip(counts[i],counts[i+1]))
+                for a,b in zip(negative_counts[i],negative_counts[i+1]):
+                    cnf.add(-equal,-a,b)
         for i in range(n):
             # Every vertex and all of its positive ancestors can be true together.
             closure = [cnf.true if i == j else ancestor[i][j] for j in range(n)]
@@ -366,7 +407,11 @@ if __name__ == '__main__':
     parser.add_argument('--positive-closure',action='store_true')
     parser.add_argument('--positive-order',action='store_true')
     parser.add_argument('--collapsed',action='store_true')
+    parser.add_argument('--ancestor-order',action='store_true')
+    parser.add_argument('--positive-roots',type=int)
+    parser.add_argument('--positive-classes',type=int,nargs='+')
+    parser.add_argument('--symbolic-faces',action='store_true')
     args=parser.parse_args()
-    cnf=build(args.n,not args.general,args.faces,args.enhanced,args.max_cycle,args.copies,args.reduce,args.anchor,json.loads(args.near.read_text())['rows'] if args.near else None,args.distance,args.local_rank,args.base,args.anchor_sign,args.signature,args.feedback,args.bad_anchor,args.switch_unary,args.shortest_anchor,args.context_reduce,args.positive_closure,args.positive_order,args.collapsed)
+    cnf=build(args.n,not args.general,args.faces,args.enhanced,args.max_cycle,args.copies,args.reduce,args.anchor,json.loads(args.near.read_text())['rows'] if args.near else None,args.distance,args.local_rank,args.base,args.anchor_sign,args.signature,args.feedback,args.bad_anchor,args.switch_unary,args.shortest_anchor,args.context_reduce,args.positive_closure,args.positive_order,args.collapsed,args.ancestor_order,args.positive_roots,args.positive_classes,args.symbolic_faces)
     cnf.write(args.output)
     print(f'{args.n}: {cnf.variables} variables, {len(cnf.clauses)} clauses')
