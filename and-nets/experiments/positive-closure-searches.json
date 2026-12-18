@@ -1277,5 +1277,602 @@
       "status": 20,
       "clauses": 327720
     }
+  ],
+  "dimension_10_positive_closure_cycles6": [
+    {
+      "length": 8,
+      "distance": 2,
+      "status": 0,
+      "seconds": 93.38,
+      "faces": 1,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 6,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true
+    },
+    {
+      "length": 8,
+      "distance": 4,
+      "status": 0,
+      "seconds": 93.39,
+      "faces": 1,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 6,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true
+    },
+    {
+      "length": 8,
+      "distance": 1,
+      "status": 0,
+      "seconds": 93.43,
+      "faces": 1,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 6,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true
+    },
+    {
+      "length": 8,
+      "distance": 7,
+      "status": 20,
+      "seconds": 78.06,
+      "faces": 1,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 6,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true
+    },
+    {
+      "length": 8,
+      "distance": 5,
+      "status": 20,
+      "seconds": 79.42,
+      "faces": 1,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 6,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true
+    },
+    {
+      "length": 8,
+      "distance": 6,
+      "status": 20,
+      "seconds": 85.09,
+      "faces": 1,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 6,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true
+    },
+    {
+      "length": 9,
+      "distance": 5,
+      "status": 20,
+      "seconds": 56.81,
+      "faces": 1,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 6,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true
+    },
+    {
+      "length": 9,
+      "distance": 1,
+      "status": 20,
+      "seconds": 64.45,
+      "faces": 1,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 6,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true
+    },
+    {
+      "length": 9,
+      "distance": 6,
+      "status": 20,
+      "seconds": 72.43,
+      "faces": 1,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 6,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true
+    },
+    {
+      "length": 9,
+      "distance": 7,
+      "status": 0,
+      "seconds": 92.8,
+      "faces": 1,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 6,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true
+    }
+  ],
+  "dimension_10_symbolic_faces_cycles5": [
+    {
+      "length": 7,
+      "distance": 1,
+      "status": 10,
+      "seconds": 12.37,
+      "faces": 2,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 5,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true,
+      "symbolic_faces": true
+    },
+    {
+      "length": 7,
+      "distance": 4,
+      "status": 10,
+      "seconds": 19.55,
+      "faces": 2,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 5,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true,
+      "symbolic_faces": true
+    },
+    {
+      "length": 7,
+      "distance": 3,
+      "status": 10,
+      "seconds": 31.93,
+      "faces": 2,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 5,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true,
+      "symbolic_faces": true
+    },
+    {
+      "length": 7,
+      "distance": 2,
+      "status": 10,
+      "seconds": 32.42,
+      "faces": 2,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 5,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true,
+      "symbolic_faces": true
+    },
+    {
+      "length": 7,
+      "distance": 6,
+      "status": 0,
+      "seconds": 76.17,
+      "faces": 2,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 5,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true,
+      "symbolic_faces": true
+    },
+    {
+      "length": 7,
+      "distance": 5,
+      "status": 0,
+      "seconds": 76.18,
+      "faces": 2,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 5,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true,
+      "symbolic_faces": true
+    },
+    {
+      "length": 8,
+      "distance": 1,
+      "status": 0,
+      "seconds": 76.18,
+      "faces": 2,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 5,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true,
+      "symbolic_faces": true
+    },
+    {
+      "length": 8,
+      "distance": 4,
+      "status": 10,
+      "seconds": 15.99,
+      "faces": 2,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 5,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true,
+      "symbolic_faces": true
+    },
+    {
+      "length": 9,
+      "distance": 6,
+      "status": 10,
+      "seconds": 21.24,
+      "faces": 2,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 5,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true,
+      "symbolic_faces": true
+    },
+    {
+      "length": 9,
+      "distance": 7,
+      "status": 10,
+      "seconds": 13.81,
+      "faces": 2,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 5,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true,
+      "symbolic_faces": true
+    },
+    {
+      "length": 8,
+      "distance": 2,
+      "status": 0,
+      "seconds": 76.3,
+      "faces": 2,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 5,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true,
+      "symbolic_faces": true
+    }
+  ],
+  "dimension_10_length7_cycles6": [
+    {
+      "length": 7,
+      "distance": 1,
+      "status": 0,
+      "seconds": 93.8,
+      "faces": 1,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 6,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true,
+      "symbolic_faces": false
+    },
+    {
+      "length": 7,
+      "distance": 2,
+      "status": 0,
+      "seconds": 93.88,
+      "faces": 1,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 6,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true,
+      "symbolic_faces": false
+    },
+    {
+      "length": 7,
+      "distance": 3,
+      "status": 0,
+      "seconds": 93.95,
+      "faces": 1,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 6,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true,
+      "symbolic_faces": false
+    },
+    {
+      "length": 7,
+      "distance": 4,
+      "status": 0,
+      "seconds": 93.38,
+      "faces": 1,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 6,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true,
+      "symbolic_faces": false
+    },
+    {
+      "length": 7,
+      "distance": 5,
+      "status": 0,
+      "seconds": 93.45,
+      "faces": 1,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 6,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true,
+      "symbolic_faces": false
+    },
+    {
+      "length": 7,
+      "distance": 6,
+      "status": 0,
+      "seconds": 93.4,
+      "faces": 1,
+      "reduce": true,
+      "signature": true,
+      "max_cycle": 6,
+      "bad_anchor": false,
+      "switch_unary": true,
+      "shortest_anchor": true,
+      "positive_closure": true,
+      "context_reduce": true,
+      "symbolic_faces": false
+    }
+  ],
+  "dimension_11_free_quotient_partitions": [
+    {
+      "sizes": [
+        1,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "status": 0,
+      "rounds": 11,
+      "cycles": 31
+    },
+    {
+      "sizes": [
+        2,
+        2,
+        3,
+        4
+      ],
+      "status": 0,
+      "rounds": 19,
+      "cycles": 37
+    },
+    {
+      "sizes": [
+        1,
+        1,
+        3,
+        3,
+        3
+      ],
+      "status": 0,
+      "rounds": 12,
+      "cycles": 43
+    },
+    {
+      "sizes": [
+        1,
+        2,
+        2,
+        3,
+        3
+      ],
+      "status": 0,
+      "rounds": 16,
+      "cycles": 31
+    },
+    {
+      "sizes": [
+        3,
+        3,
+        5
+      ],
+      "status": 20,
+      "rounds": 15,
+      "cycles": 79
+    },
+    {
+      "sizes": [
+        1,
+        1,
+        1,
+        2,
+        3,
+        3
+      ],
+      "status": 0,
+      "rounds": 10,
+      "cycles": 19
+    },
+    {
+      "sizes": [
+        1,
+        1,
+        2,
+        2,
+        2,
+        3
+      ],
+      "status": 0,
+      "rounds": 15,
+      "cycles": 28
+    },
+    {
+      "sizes": [
+        1,
+        2,
+        4,
+        4
+      ],
+      "status": 0,
+      "rounds": 20,
+      "cycles": 63
+    },
+    {
+      "sizes": [
+        1,
+        3,
+        3,
+        4
+      ],
+      "status": 0,
+      "rounds": 21,
+      "cycles": 53
+    },
+    {
+      "sizes": [
+        2,
+        2,
+        2,
+        5
+      ],
+      "status": 0,
+      "rounds": 32,
+      "cycles": 68
+    },
+    {
+      "sizes": [
+        1,
+        1,
+        1,
+        4,
+        4
+      ],
+      "status": 0,
+      "rounds": 17,
+      "cycles": 39
+    },
+    {
+      "sizes": [
+        1,
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ],
+  "incremental_experiments": [
+    {
+      "dimension": 11,
+      "template": "free classes 2,3,3,3",
+      "mode": "direct",
+      "status": 20,
+      "rounds": 2274,
+      "direct_clauses": 388125
+    },
+    {
+      "dimension": 10,
+      "anchor": [
+        3,
+        1
+      ],
+      "mode": "direct",
+      "status": 0,
+      "rounds": 8,
+      "direct_clauses": 1577
+    },
+    {
+      "dimension": 11,
+      "template": "positive classes 2,3,3,3 with sibling inhibition",
+      "mode": "hybrid",
+      "status": 20,
+      "rounds": 3,
+      "cycles": 38
+    }
   ]
 }

@@ -20,6 +20,72 @@ def negativeLocal (G : Network V) (x : V → Prop) (j i : V) : Prop :=
   G.negative j i ∧ (∀ k, k ≠ j → G.positive k i → x k) ∧
     (∀ k, k ≠ j → G.negative k i → ¬ x k)
 
+/-- Change just one Boolean coordinate. -/
+noncomputable def flip (x : V → Prop) (j : V) : V → Prop := by
+  classical
+  exact fun k => if k = j then ¬ x k else x k
+
+/-- With disjoint input signs, a positive local edge means the target output
+    agrees with the source coordinate. -/
+theorem positive_local_output (G : Network V) (x : V → Prop) (j i : V)
+    (disjoint : ∀ a b, G.positive a b → ¬ G.negative a b)
+    (localEdge : positiveLocal G x j i) : output G x i ↔ x j := by
+  classical
+  constructor
+  · intro out
+    exact out.1 j localEdge.1
+  · intro xj
+    constructor
+    · intro k arc
+      by_cases eq : k = j
+      · subst k; exact xj
+      · exact localEdge.2.1 k eq arc
+    · intro k arc
+      by_cases eq : k = j
+      · subst k; exact False.elim (disjoint j i localEdge.1 arc)
+      · exact localEdge.2.2 k eq arc
+
+/-- A negative local edge means the target output is opposite to its source. -/
+theorem negative_local_output (G : Network V) (x : V → Prop) (j i : V)
+    (disjoint : ∀ a b, G.positive a b → ¬ G.negative a b)
+    (localEdge : negativeLocal G x j i) : output G x i ↔ ¬ x j := by
+  classical
+  constructor
+  · intro out
+    exact out.2 j localEdge.1
+  · intro xj
+    constructor
+    · intro k arc
+      by_cases eq : k = j
+      · subst k; exact False.elim (disjoint j i arc localEdge.1)
+      · exact localEdge.2.1 k eq arc
+    · intro k arc
+      by_cases eq : k = j
+      · subst k; exact xj
+      · exact localEdge.2.2 k eq arc
+
+/-- Flipping the source of an active positive edge flips its target output
+    in the same direction, as in the discrete derivative definition. -/
+theorem positive_local_flip (G : Network V) (x : V → Prop) (j i : V)
+    (disjoint : ∀ a b, G.positive a b → ¬ G.negative a b)
+    (localEdge : positiveLocal G x j i) : output G (flip x j) i ↔ ¬ x j := by
+  classical
+  have active : positiveLocal G (flip x j) j i :=
+    ⟨localEdge.1, fun k ne arc => by simpa [flip, ne] using localEdge.2.1 k ne arc,
+      fun k ne arc => by simpa [flip, ne] using localEdge.2.2 k ne arc⟩
+  simpa [flip] using positive_local_output G (flip x j) j i disjoint active
+
+/-- Flipping the source of an active negative edge flips its target output
+    in the opposite direction. -/
+theorem negative_local_flip (G : Network V) (x : V → Prop) (j i : V)
+    (disjoint : ∀ a b, G.positive a b → ¬ G.negative a b)
+    (localEdge : negativeLocal G x j i) : output G (flip x j) i ↔ x j := by
+  classical
+  have active : negativeLocal G (flip x j) j i :=
+    ⟨localEdge.1, fun k ne arc => by simpa [flip, ne] using localEdge.2.1 k ne arc,
+      fun k ne arc => by simpa [flip, ne] using localEdge.2.2 k ne arc⟩
+  simpa [flip] using negative_local_output G (flip x j) j i disjoint active
+
 inductive Reach (edge : V → V → Prop) : V → V → Prop where
   | refl (v : V) : Reach edge v v
   | cons {u v w : V} : edge u v → Reach edge v w → Reach edge u w
