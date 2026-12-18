@@ -103,11 +103,13 @@ int main(int argc,char** argv) {
     Solver s(n); s.sat.set("seed",seed); s.read(argv[2]);
     Timeout timer;timer.end=std::chrono::steady_clock::now()+std::chrono::seconds(seconds);
     s.sat.connect_terminator(&timer);
+    int best=1<<30;
     for(int round=0;;++round){
         int status=s.sat.solve();
         if(status!=10){std::cout<<"status="<<status<<" rounds="<<round<<" cycles="<<s.cycles.size()<<std::endl;return status==20?20:1;}
         Network g=s.model();Scorer score(g);auto fixed=score.fixed_states();int count=score.bad_cycles();
         if(!fixed.empty()){std::cerr<<"Invalid fixed point constraint"<<std::endl;return 2;}
+        if(count<best){best=count;write(g,std::string(argv[5])+".best");std::cout<<"best="<<best<<" round="<<round<<std::endl;}
         if(count==0){write(g,argv[5]);std::cout<<"Witness found, rounds="<<round<<std::endl;return 0;}
         bool changed=false;
         for(const auto& c:score.paths){

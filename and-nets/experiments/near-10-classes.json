@@ -1,0 +1,98 @@
+{
+  "dimension": 10,
+  "rows": [
+    {
+      "positive": [],
+      "negative": [
+        8
+      ]
+    },
+    {
+      "positive": [
+        0
+      ],
+      "negative": [
+        4,
+        6,
+        7
+      ]
+    },
+    {
+      "positive": [],
+      "negative": [
+        9
+      ]
+    },
+    {
+      "positive": [
+        2
+      ],
+      "negative": [
+        0,
+        7
+      ]
+    },
+    {
+      "positive": [],
+      "negative": [
+        0,
+        3
+      ]
+    },
+    {
+      "positive": [
+        4
+      ],
+      "negative": [
+        1
+      ]
+    },
+    {
+      "positive": [
+        4
+      ],
+      "negative": [
+        0,
+        1,
+        3,
+        8
+      ]
+    },
+    {
+      "positive": [],
+      "negative": [
+        3
+      ]
+    },
+    {
+      "positive": [
+        7
+      ],
+      "negative": [
+        2,
+        3
+      ]
+    },
+    {
+      "positive": [
+        7
+      ],
+      "negative": [
+        1,
+        5
+      ]
+    }
+  ],
+  "fixed_points": [],
+  "local_negative_cycles": [
+    [
+      0,
+      4,
+      5,
+      9,
+      2,
+      8
+    ]
+  ],
+  "note": "Rejected candidate from the positive-class search; the required local cycle condition fails."
+}
