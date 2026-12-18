@@ -7,7 +7,7 @@ This repository studies open problems in mathematical biology. It records analyt
 | Area | Problem | Current result |
 | --- | --- | --- |
 | Population genetics | [Luria-Delbrück critical thresholds](docs/luria-delbruck.md) | The full conjecture is proved in Lean 4, together with the sharp finite canonical sequence criterion. |
-| Gene regulatory networks | [Minimum dimension of a fixed-point-free and-net without local negative cycles](and-nets/README.md) | Work in progress. Independently checked LRAT certificates exclude dimensions six and seven. |
+| Gene regulatory networks | [Minimum dimension of a fixed-point-free and-net without local negative cycles](and-nets/README.md) | Work in progress. Independently checked LRAT certificates exclude dimensions six, seven and eight. The certified interval is 9 to 12. |
 
 ## Papers
 

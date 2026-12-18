@@ -1,0 +1,52 @@
+"""Split the minimum decision into internally local negative-cycle cases."""
+import argparse
+import concurrent.futures
+import json
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+from cnf import build
+from duplicate import read_model
+from verify import inspect, masks
+
+
+def solve_case(n, k, d, deadline, timeout, root, faces, reduced):
+    prefix = root / f'{n}-{k}-{d}'
+    filename = prefix.with_suffix('.cnf')
+    logfile = prefix.with_suffix('.log')
+    started = time.monotonic()
+    cnf = build(n, True, faces, True, reduce=reduced, anchor=(k,d))
+    cnf.write(filename)
+    remaining = min(timeout, max(1, int(deadline-time.monotonic())))
+    with logfile.open('w') as stream:
+        result = subprocess.run(['cadical','-t',str(remaining),str(filename)], stdout=stream, stderr=subprocess.STDOUT)
+    if result.returncode == 10:
+        rows, _ = read_model(n, logfile)
+        fixed, cycles = inspect(masks(rows))
+        if fixed or cycles:
+            raise ValueError('Invalid SAT model')
+        (root / f'witness-{n}-{k}-{d}.json').write_text(json.dumps({'dimension':n,'rows':rows},indent=2)+'\n')
+    return {'length':k,'distance':d,'status':result.returncode,'seconds':round(time.monotonic()-started,2)}
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('n',type=int)
+    parser.add_argument('--workers',type=int,default=2)
+    parser.add_argument('--timeout',type=int,default=60)
+    parser.add_argument('--time-budget',type=int,default=600)
+    parser.add_argument('--faces',type=int,default=1)
+    parser.add_argument('--reduce',action='store_true')
+    parser.add_argument('--output',type=Path,required=True)
+    args=parser.parse_args()
+    args.output.mkdir(parents=True,exist_ok=True)
+    deadline=time.monotonic()+args.time_budget
+    cases=[(k,d) for k in range(2,args.n) for d in range(1,k)]
+    with concurrent.futures.ProcessPoolExecutor(max_workers=args.workers) as executor:
+        futures={executor.submit(solve_case,args.n,k,d,deadline,args.timeout,args.output,args.faces,args.reduce):(k,d) for k,d in cases}
+        results=[]
+        for future in concurrent.futures.as_completed(futures):
+            result=future.result();results.append(result)
+            print(json.dumps(result),flush=True)
+            (args.output/'results.json').write_text(json.dumps(results,indent=2)+'\n')

@@ -6,6 +6,7 @@ literal requirements, which is equivalent to absence of a local negative cycle.
 """
 import argparse
 import itertools
+import json
 from pathlib import Path
 
 
@@ -85,7 +86,7 @@ def cycles(n, max_cycle=None):
                 yield (vertices[0],*rest)
 
 
-def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None, reduce=False):
+def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None, reduce=False, anchor=None, near=None, distance=0):
     cnf = CNF()
     p = [[cnf.var() for _ in range(n)] for _ in range(n)]
     m = [[cnf.var() for _ in range(n)] for _ in range(n)]
@@ -128,17 +129,37 @@ def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None,
             cnf.add(*(m[i][j] for i in range(n)))
             atleast_two = cnf.unary_count(edge[j])[1]
             cnf.add(atleast_two,*(p[i][j] for i in range(n)))
+    if near is not None:
+        assert len(near)==n
+        changes=[]
+        for i,row in enumerate(near):
+            for j in range(n):
+                if j in row["positive"]:changes.append(-p[i][j])
+                elif j in row["negative"]:changes.append(-m[i][j])
+                else:changes.append(edge[i][j])
+        cnf.add(-cnf.unary_count(changes)[distance])
+    if anchor:
+        k,d = anchor
+        assert 2 <= k < n and 1 <= d < k
+        cnf.add(p[0][k]); cnf.add(m[d][k])
+        for j in range(k):
+            successor=(j+1)%k
+            cnf.add(edge[successor][j])
+            other=[i for i in range(k) if i!=successor]
+            cnf.add(-cnf.either(p[i][j] for i in other),-cnf.either(m[i][j] for i in other))
+        cnf.add(cnf.odd(m[(j+1)%k][j] for j in range(k)))
     # Simultaneous relabeling permits sorting by numbers of positive and negative inputs.
     pc = [cnf.unary_count(r) for r in p]
     mc = [cnf.unary_count(r) for r in m]
-    for i in range(n-1):
+    sort_start=n if near is not None else (anchor[0]+1 if anchor else 0)
+    for i in range(sort_start,n-1):
         for a,b in zip(pc[i],pc[i+1]):
             cnf.add(-a,b)
         eq = cnf.both(-cnf.xor(a,b) for a,b in zip(pc[i],pc[i+1]))
         for a,b in zip(mc[i],mc[i+1]):
             cnf.add(-eq,-a,b)
     if enhanced:
-        for i in range(1,n-1):
+        for i in range(max(1,sort_start),n-1):
             eq = cnf.both(-cnf.xor(a,b) for a,b in zip(pc[i]+mc[i],pc[i+1]+mc[i+1]))
             cnf.add(-eq,-m[0][i],m[0][i+1])
             cnf.add(-eq,-p[0][i],edge[0][i+1])
@@ -173,7 +194,10 @@ if __name__ == '__main__':
     parser.add_argument('--max-cycle',type=int)
     parser.add_argument('--copies',type=int)
     parser.add_argument('--reduce',action='store_true')
+    parser.add_argument('--anchor',nargs=2,type=int)
+    parser.add_argument('--near',type=Path)
+    parser.add_argument('--distance',type=int,default=4)
     args=parser.parse_args()
-    cnf=build(args.n,not args.general,args.faces,args.enhanced,args.max_cycle,args.copies,args.reduce)
+    cnf=build(args.n,not args.general,args.faces,args.enhanced,args.max_cycle,args.copies,args.reduce,args.anchor,json.loads(args.near.read_text())['rows'] if args.near else None,args.distance)
     cnf.write(args.output)
     print(f'{args.n}: {cnf.variables} variables, {len(cnf.clauses)} clauses')
