@@ -1,0 +1,140 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=29mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\ttdefault}{lmr}
+\setlength{\emergencystretch}{1.5em}
+\hypersetup{pdftitle={Critical thresholds for the canonical sequence of discretised Luria-Delbruck mutation laws},pdfauthor={Pragyaan Gaur}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Critical thresholds for the canonical sequence of discretised Luria--Delbr\"uck mutation laws}
+\author{Pragyaan Gaur\\National Institute of Technology Agartala, India\\\texttt{pragyaangaur12@gmail.com}}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The canonical sequence of the discretised Lea--Coulson mutation law is governed by the function $\psi_\gamma(x)=x(x^{-\gamma}-(x+1)^{-\gamma})$. Pakes conjectured the existence of a decreasing sequence of positive critical exponents at which the integer mode of this function changes. We prove that every adjacent equality has a unique positive solution, that these solutions decrease strictly to zero, and that the signs of all adjacent differences are determined by them. This resolves the conjecture and extends the sufficient range for discrete self-decomposability in Pakes's theorem to $\gamma\geq\gamma_0$, including the boundary. For truncation sizes at least three and positive scale, the threshold is also necessary. The analytical proof and the finite canonical-sequence criterion have been formalized in Lean 4.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Luria--Delbr\"uck distribution, Lea--Coulson, discrete self-decomposability, mutation counts, Lean 4.
+
+\section{Introduction}
+The Luria--Delbr\"uck fluctuation experiment estimates mutation rates from the number of mutant cells in independently grown populations. The original study established that resistance can arise before selection \cite{luria}. Lea and Coulson developed a probabilistic model for the distribution of mutant counts \cite{lea}. Pakes recently studied several variants of this model through the theory of infinitely divisible distributions \cite{pakes}.
+
+In the discretised model, let $\nu$ and $\mu$ be the growth rates of the normal and mutant populations respectively, and put $\gamma=\nu/\mu>0$. Define, for $x>0$,
+\begin{equation}\label{eq:psi}
+\psi_\gamma(x)=x\bigl(x^{-\gamma}-(x+1)^{-\gamma}\bigr).
+\end{equation}
+Pakes proved a sufficient condition for discrete self-decomposability when $\gamma\geq\gamma^*\approx0.3663733$. Following Theorem 1 of \cite{pakes}, he proposed a sequence of smaller critical values based on numerical evidence. These values separate the different modes of the canonical sequence and are expected to give the sharper sufficient condition $\gamma>\gamma_0$.
+
+We settle both claims using two elementary arguments. Strict concavity in the exponent identifies the unique crossing of each adjacent pair. The sign of the derivative in the spatial variable then orders these crossings and gives their convergence to zero. The proof applies to all positive exponents and all integer arguments in the question. It also treats the terminal coefficient of the finite canonical sequence explicitly.
+
+\section{The threshold theorem}
+\begin{theorem}\label{thm:threshold}
+For every integer $i\geq0$, there exists a unique $\gamma_i\in(0,1)$ satisfying
+\begin{equation}\label{eq:root}
+\psi_{\gamma_i}(i+1)=\psi_{\gamma_i}(i+2).
+\end{equation}
+Moreover,
+\[
+\gamma_0>\gamma_1>\gamma_2>\cdots>0,\qquad \lim_{i\to\infty}\gamma_i=0.
+\]
+For $\gamma_{i+1}<\gamma<\gamma_i$, the sequence $(\psi_\gamma(n))_{n\geq1}$ is strictly increasing up to $n=i+2$ and strictly decreasing thereafter. At $\gamma=\gamma_i$, the only maximizers are $i+1$ and $i+2$. For $\gamma>\gamma_0$ the sequence is strictly decreasing, and at $\gamma=\gamma_0$ the first two terms agree and the remaining adjacent differences are strictly negative.
+\end{theorem}
+
+\begin{lemma}\label{lem:crossing}
+For every real $x>0$, the difference $\psi_\gamma(x+1)-\psi_\gamma(x)$ has exactly one positive zero $r(x)\in(0,1)$. It is positive for $0<\gamma<r(x)$ and negative for $\gamma>r(x)$.
+\end{lemma}
+\begin{proof}
+Put $a=\log((x+1)/x)$ and $b=\log((x+2)/(x+1))$, both positive. Multiplying the difference by the positive factor $(x+1)^\gamma$ gives
+\begin{equation}\label{eq:crossing}
+F_x(\gamma)=2x+1-xe^{a\gamma}-(x+1)e^{-b\gamma}.
+\end{equation}
+The function satisfies $F_x(0)=0$ and
+\[
+F_x''(\gamma)=-xa^2e^{a\gamma}-(x+1)b^2e^{-b\gamma}<0.
+\]
+Its derivative at zero is $(x+1)b-xa$. To see that this is positive, define $q(y)=y\log(1+1/y)$ for $y>0$. Then
+\[
+q'(y)=\log(1+1/y)-\frac{1}{y+1}>0,
+\]
+where the inequality follows from $\log t<t-1$ at $t=y/(y+1)\in(0,1)$. Hence $q(x+1)>q(x)$, which is the desired derivative inequality. In particular, $F_x$ is positive on some interval immediately to the right of zero.
+
+At $\gamma=1$ we have $\psi_1(y)=1/(y+1)$, so $F_x(1)<0$. The intermediate value theorem therefore gives a zero $r(x)\in(0,1)$. Strict concavity between the zeros $0$ and $r(x)$ gives $F_x(\gamma)>0$ in the open interval. If $\gamma>r(x)$, then strict concavity applied to the endpoints $0$ and $\gamma$, with $r(x)$ between them, gives
+\[
+0=F_x(r(x))>\frac{r(x)}{\gamma}F_x(\gamma),
+\]
+so $F_x(\gamma)<0$. This determines the sign for every positive $\gamma$ and proves uniqueness. Equation~\eqref{eq:crossing} transfers these signs to the original adjacent difference.
+\end{proof}
+
+\begin{lemma}\label{lem:derivative}
+Fix $\gamma>0$. If $\psi_\gamma'(x)\leq0$ at some $x>0$, then $\psi_\gamma'(y)<0$ for every $y>x$. Also $\psi_\gamma'(x)<0$ whenever $x>1/\gamma$.
+\end{lemma}
+\begin{proof}
+Write $t=x/(x+1)\in(0,1)$. Direct differentiation of \eqref{eq:psi} gives
+\begin{equation}\label{eq:shape}
+\psi_\gamma'(x)=x^{-\gamma}H_\gamma(t),\qquad H_\gamma(t)=1-\gamma-t^\gamma+\gamma t^{\gamma+1}.
+\end{equation}
+The derivative of $H_\gamma$ is
+\[
+H_\gamma'(t)=\gamma t^{\gamma-1}\bigl((\gamma+1)t-1\bigr).
+\]
+Thus $H_\gamma$ strictly decreases on $(0,1/(\gamma+1)]$ and strictly increases on $[1/(\gamma+1),1]$. Since $H_\gamma(1)=0$, it is strictly negative on the increasing branch below $1$. For $0<t<u<1$, if $H_\gamma(t)\leq0$, then $H_\gamma(u)<0$: this follows from strict decrease when $u$ is on the decreasing branch, and from comparison with $H_\gamma(1)$ otherwise.
+
+The function $x\mapsto x/(x+1)$ is strictly increasing. Together with the positive factor $x^{-\gamma}$ in \eqref{eq:shape}, the preceding observation proves the first assertion. If $x>1/\gamma$, then $x/(x+1)>1/(\gamma+1)$, so the second assertion follows from the negativity of the increasing branch.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:threshold}]
+Define $\gamma_i=r(i+1)$ using Lemma~\ref{lem:crossing}. The adjacent equality at $\gamma_i$ gives, by Rolle's theorem, a $c\in(i+1,i+2)$ with $\psi_{\gamma_i}'(c)=0$. Lemma~\ref{lem:derivative} implies strict decrease on $[i+2,i+3]$. In consequence,
+\[
+\psi_{\gamma_i}(i+3)<\psi_{\gamma_i}(i+2).
+\]
+By the sign description of Lemma~\ref{lem:crossing} for the adjacent pair $(i+2,i+3)$, this implies $\gamma_i>\gamma_{i+1}$.
+
+For any $\varepsilon>0$, choose an integer $i\geq0$ with $i+1>1/\varepsilon$. Lemma~\ref{lem:derivative} makes $\psi_\varepsilon$ strictly decreasing on $[i+1,i+2]$, and Lemma~\ref{lem:crossing} gives $\gamma_i<\varepsilon$. Positivity and strict decrease then prove convergence to zero.
+
+Now let $\gamma_{i+1}<\gamma<\gamma_i$. For $1\leq n\leq i+1$, $\gamma<\gamma_{n-1}$, so Lemma~\ref{lem:crossing} gives $\psi_\gamma(n)<\psi_\gamma(n+1)$. For $n\geq i+2$, the reverse strict inequality holds because $\gamma>\gamma_{n-1}$. The same sign rule with $\gamma=\gamma_i$ shows that precisely the two adjacent maxima tie. Finally, for $\gamma\geq\gamma_0$, every adjacent difference is nonpositive, with equality only at $n=1$ and $\gamma=\gamma_0$. This proves all the claims.
+\end{proof}
+
+\section{Application to the finite canonical sequence}
+Write $K=\lfloor e^{\mu t}\rfloor$ and $\delta=e^{\mu t}-K\in[0,1)$. In the notation of Pakes, the canonical sequence of the discretised mutant count law is
+\begin{equation}\label{eq:canonical}
+r_j=\begin{cases}
+\theta\psi_\gamma(j+1),&0\leq j\leq K-2,\\
+\theta K\bigl(K^{-\gamma}-(K+\delta)^{-\gamma}\bigr),&j=K-1,\\
+0,&j\geq K,
+\end{cases}
+\end{equation}
+where $\theta>0$ is the scale from the model. This is the sequence in the proof of Theorem 1 of \cite{pakes}.
+
+\begin{corollary}\label{cor:dsd}
+For $K\geq2$, the sequence \eqref{eq:canonical} is nonincreasing whenever $\gamma\geq\gamma_0$. For $K\geq3$ and $\theta>0$, it is nonincreasing if and only if $\gamma\geq\gamma_0$. Consequently, for $K\geq2$ and $\gamma\geq\gamma_0$, the mutant count law is discrete self-decomposable and unimodal. Its mass function is nonincreasing if and only if $\theta(1-2^{-\gamma})\leq1$.
+\end{corollary}
+\begin{proof}
+For $\gamma\geq\gamma_0$, the untruncated coefficients are nonincreasing by Theorem~\ref{thm:threshold}. Because $0\leq\delta<1$ and the exponent is negative,
+\[
+0\leq K\bigl(K^{-\gamma}-(K+\delta)^{-\gamma}\bigr)\leq\psi_\gamma(K)\leq\psi_\gamma(K-1).
+\]
+This gives the necessary comparison with the terminal coefficient and proves the first assertion. Conversely, if $K\geq3$, both $r_0$ and $r_1$ are untruncated. If $0<\gamma<\gamma_0$, Lemma~\ref{lem:crossing} gives $r_0<r_1$ since $\theta>0$. The equivalence follows.
+
+By Definition 2 of \cite{pakes}, nonincrease of the canonical sequence characterizes discrete self-decomposability of the compound distribution. Fact 2 of that paper gives unimodality and states that the probability mass function is nonincreasing precisely when $r_0\leq1$. For $K\geq2$, the expression for $r_0$ is $\theta(1-2^{-\gamma})$. This proves the final assertions.
+\end{proof}
+
+Pakes reported the approximate value $0.284$, and the later problem listing on Left to Solve gives $\gamma_0\approx0.2837755262$ \cite{lefttosolve}. The positive crossing itself is the sharp threshold for $K\geq3$. The earlier sufficient bound was approximately $0.3663733$. In the biological model this extends the guarantee to a range in which mutant clones grow more rapidly relative to the normal population. The case $K=2$ can have a smaller threshold because $r_1$ is the terminal coefficient. The theorem concerns the specified discretised model and its mutant count distribution.
+
+\section{Formal verification}
+The main theorem and the finite canonical sequence results were proved in Lean 4.36.0 with Mathlib at commit \texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}. The formal theorem \texttt{LuriaDelbruck.conjecture} includes existence and uniqueness of each positive crossing, strict decrease of the thresholds, convergence to zero, the strict adjacent inequalities between thresholds, and strict decrease above the first threshold. The theorems \texttt{unique\_mode} and \texttt{tie\_mode} explicitly establish the maximizers. Theorems \texttt{canonical\_antitone} and \texttt{canonical\_antitone\_iff} establish the finite sequence bounds and their sharpness. The probability-theoretic conclusion of Corollary~\ref{cor:dsd} uses the published characterization in \cite{pakes}.
+
+A clean rebuild of the formalization and axiom audit found only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} in the dependencies of all five final theorems. The formal statement is independent of approximate numerical values. The accompanying code and instructions are maintained at \url{https://github.com/pragyaangaur/mathematical-biology}. The repository is currently private pending review and release.
+
+\section*{Data and code availability}
+The result is analytical and requires no experimental data. The accompanying Lean source, dependency lockfile and replay scripts form the computational supplement. The source manuscript and PDF are included for deposit and review.
+
+\begin{thebibliography}{9}
+\bibitem{luria} S. E. Luria and M. Delbr\"uck. Mutations of bacteria from virus sensitivity to virus resistance. \emph{Genetics}, 28(6):491--511, 1943. \href{https://doi.org/10.1093/genetics/28.6.491}{doi:10.1093/genetics/28.6.491}.
+\bibitem{lea} D. E. Lea and C. A. Coulson. The distribution of the numbers of mutants in bacterial populations. \emph{Journal of Genetics}, 49:264--285, 1949. \href{https://doi.org/10.1007/BF02986080}{doi:10.1007/BF02986080}.
+\bibitem{pakes} A. G. Pakes. Mutant number laws and infinite divisibility. \emph{Axioms}, 11(11):584, 2022. \href{https://doi.org/10.3390/axioms11110584}{doi:10.3390/axioms11110584}.
+\bibitem{lefttosolve} Left to Solve. Critical values for the mode of the canonical sequence of discretised Lea--Coulson (Luria--Delbruck) mutant-number laws. \url{https://lefttosolve.com/biology/p/luria-delbruck-dsd-threshold}. Accessed December 2026.
+\end{thebibliography}
+\end{document}

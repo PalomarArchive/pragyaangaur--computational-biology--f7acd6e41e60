@@ -4,3 +4,10 @@ HANDOFF.md
 *.olean
 *.ilean
 .DS_Store
+__pycache__/
+*.pyc
+*.log
+*.aux
+*.best
+*.cnf
+*.lrat

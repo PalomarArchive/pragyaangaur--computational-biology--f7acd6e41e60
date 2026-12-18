@@ -1,45 +1,16 @@
-# Luria-Delbrück thresholds
+# Mathematical biology
 
-This project proves the critical-threshold conjecture for the canonical sequence of discretised Lea-Coulson mutation counts. Anthony G. Pakes posed the conjecture following Theorem 1 in his 2022 paper [Mutant Number Laws and Infinite Divisibility](https://doi.org/10.3390/axioms11110584).
+This repository studies open problems in mathematical biology. It records analytical proofs, formal verifications and reproducible computational experiments, including unsuccessful searches.
 
-## Result
+## Research
 
-For $\gamma>0$ and $x>0$, define
+| Area | Problem | Current result |
+| --- | --- | --- |
+| Population genetics | [Luria-Delbrück critical thresholds](docs/luria-delbruck.md) | The full conjecture is proved in Lean 4, together with the sharp finite canonical sequence criterion. |
+| Gene regulatory networks | [Minimum dimension of a fixed-point-free and-net without local negative cycles](and-nets/README.md) | Work in progress. Independently checked LRAT certificates exclude dimensions six and seven. |
 
-$$\psi_\gamma(x)=x(x^{-\gamma}-(x+1)^{-\gamma}).$$
+## Papers
 
-For each integer $i\ge0$, the equation $\psi_\gamma(i+1)=\psi_\gamma(i+2)$ has exactly one positive solution $\gamma_i$. These solutions lie in $(0,1)$ and form a strictly decreasing sequence tending to zero.
+- [Critical thresholds for the canonical sequence of discretised Luria-Delbrück mutation laws](papers/luria-delbruck/paper.pdf). The [LaTeX source](papers/luria-delbruck/paper.tex) and [formal proof](LuriaDelbruck/Proof.lean) accompany the paper.
 
-- If $\gamma_{i+1}<\gamma<\gamma_i$, the unique maximum among positive integer arguments occurs at $i+2$.
-- At $\gamma=\gamma_i$, exactly the adjacent integers $i+1$ and $i+2$ share the maximum.
-- If $\gamma\ge\gamma_0$, the finite canonical sequence from Pakes's paper is nonincreasing for every $K\ge2$.
-- For each $K\ge3$, positive scale $\theta$ and allowed fractional part $\delta$, this last condition is also necessary.
-
-The last two conclusions extend the range of Theorem 1(b) using Definition 2 and Fact 2 in Pakes's paper. The previously reported numerical value of the first threshold is approximately 0.2837755262, compared with the earlier sufficient bound of approximately 0.3663732586. The formal proof uses exact real arithmetic and does not depend on those approximations.
-
-## Proof and formal verification
-
-The [mathematical proof](docs/proof.md) separates the dependence on the exponent from the dependence on the spatial argument. Strict concavity gives a unique positive crossing for every adjacent pair. The sign of the spatial derivative then gives the ordering and the limit of the crossings.
-
-| Lean file | Result |
-| --- | --- |
-| [Statement](LuriaDelbruck/Statement.lean) | The conjecture, including the decreasing sequence above the first threshold. |
-| [Crossing](LuriaDelbruck/Crossing.lean) | Existence, uniqueness through the sign rule, and strict concavity. |
-| [Spatial](LuriaDelbruck/Spatial.lean) | The derivative sign and eventual strict decrease. |
-| [Proof](LuriaDelbruck/Proof.lean) | `LuriaDelbruck.conjecture`, which proves the full statement. |
-| [Consequences](LuriaDelbruck/Consequences.lean) | Exact maximizers at and between thresholds, and the finite canonical sequence criterion. |
-
-The proof uses Lean 4.36.0 and Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The five final theorems have been checked with only the standard axioms `propext`, `Classical.choice` and `Quot.sound`. The probability-theoretic interpretation uses the published criterion for discrete self-decomposability. The canonical sequence inequalities themselves are formalized in Lean.
-
-To replay a fresh checkout, install the pinned Lean toolchain with Elan and run:
-
-```sh
-lake exe cache get
-./scripts/verify.sh
-```
-
-An existing cache of the pinned dependencies can also be used by setting `MATHLIB_PACKAGES` to the corresponding `.lake/packages` directory. The script rebuilds the project modules into a new temporary directory and checks the final axiom lists.
-
-## Source and status
-
-The conjecture is listed on [Left to Solve](https://lefttosolve.com/biology/p/luria-delbruck-dsd-threshold). The underlying population genetics model is from the published paper cited above. The result is verified locally in Lean and awaits independent review and submission to the site.
+The repository is private while the results are reviewed and prepared for release. Each project includes its own statements, evidence and verification instructions.
