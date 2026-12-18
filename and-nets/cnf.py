@@ -86,7 +86,22 @@ def cycles(n, max_cycle=None):
                 yield (vertices[0],*rest)
 
 
-def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None, reduce=False, anchor=None, near=None, distance=0):
+def structured_cycles(n, base, max_cycle=None, signed=False):
+    limit=min(n,max_cycle or n)
+    def visit(path):
+        start, last = path[0], path[-1]
+        if len(path)>1 and (start<base or last<start) and (signed or sum(i<base for i in path)%2):
+            yield tuple(path)
+        if len(path)==limit:
+            return
+        for target in range(start+1,n):
+            if target not in path and (target<base or last<target):
+                yield from visit(path+[target])
+    for start in range(base):
+        yield from visit([start])
+
+
+def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None, reduce=False, anchor=None, near=None, distance=0, local_rank=False, base=None, anchor_sign=None, signature=False, feedback=None):
     cnf = CNF()
     p = [[cnf.var() for _ in range(n)] for _ in range(n)]
     m = [[cnf.var() for _ in range(n)] for _ in range(n)]
@@ -102,21 +117,49 @@ def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None,
             cnf.add(-p[i][i])
             cnf.add(*edge[i])
     mismatches = []
-    for x in range(1 << n):
-        mismatch = []
+    outputs = []
+    split = base if base is not None else feedback
+    if split is not None:
+        assert 1 < split < n and not faces and not local_rank
         for i in range(n):
-            match = cnf.both(-m[i][j] if x & (1<<j) else -p[i][j] for j in range(n))
-            mismatch.append(-match if x & (1<<i) else match)
-        cnf.add(*mismatch)
-        mismatches.append(mismatch)
+            for j in range(n):
+                if i < split:
+                    if base is not None: cnf.add(-p[i][j])
+                else:
+                    if base is not None: cnf.add(-m[i][j])
+                    if j >= i:
+                        cnf.add(-p[i][j]);cnf.add(-m[i][j])
+        for x in range(1 << split):
+            vals = [cnf.true if x & (1<<j) else -cnf.true for j in range(split)]
+            for i in range(split,n):
+                factors = [cnf.either((-p[i][j],vals[j])) for j in range(i)]
+                if feedback is not None: factors += [cnf.either((-m[i][j],-vals[j])) for j in range(i)]
+                vals.append(cnf.both(factors))
+            match=[]
+            for i in range(split):
+                factors = [cnf.either((-m[i][j],-vals[j])) for j in range(n)]
+                if feedback is not None: factors += [cnf.either((-p[i][j],vals[j])) for j in range(n)]
+                match.append(cnf.both(factors))
+            cnf.add(*(-match[i] if x & (1<<i) else match[i] for i in range(split)))
+    else:
+        for x in range(1 << n):
+            mismatch = []
+            output = []
+            for i in range(n):
+                match = cnf.both(-m[i][j] if x & (1<<j) else -p[i][j] for j in range(n))
+                output.append(match)
+                mismatch.append(-match if x & (1<<i) else match)
+            cnf.add(*mismatch)
+            mismatches.append(mismatch)
+            outputs.append(output)
     if faces:
         assert minimal
         for k in range(1,faces+1):
             for fixed in itertools.combinations(range(n),k):
                 free = [i for i in range(n) if i not in fixed]
                 for values in itertools.product((0,1),repeat=k):
-                    base = sum(v<<i for i,v in zip(fixed,values))
-                    states = [base+sum(v<<i for i,v in zip(free,remaining)) for remaining in itertools.product((0,1),repeat=len(free))]
+                    face_base = sum(v<<i for i,v in zip(fixed,values))
+                    states = [face_base+sum(v<<i for i,v in zip(free,remaining)) for remaining in itertools.product((0,1),repeat=len(free))]
                     cnf.add(*(cnf.both(-mismatches[x][i] for i in free) for x in states))
     if minimal:
         # Every nonempty proper set has an outgoing edge (strong connectivity).
@@ -148,25 +191,60 @@ def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None,
             other=[i for i in range(k) if i!=successor]
             cnf.add(-cnf.either(p[i][j] for i in other),-cnf.either(m[i][j] for i in other))
         cnf.add(cnf.odd(m[(j+1)%k][j] for j in range(k)))
+        if anchor_sign is not None:
+            assert anchor_sign.bit_count()%2 == 1 and 0 <= anchor_sign < (1<<k)
+            for j in range(k):
+                cnf.add(m[(j+1)%k][j] if anchor_sign & (1<<j) else -m[(j+1)%k][j])
     # Simultaneous relabeling permits sorting by numbers of positive and negative inputs.
     pc = [cnf.unary_count(r) for r in p]
     mc = [cnf.unary_count(r) for r in m]
-    sort_start=n if near is not None else (anchor[0]+1 if anchor else 0)
+    sort_start=n if near is not None or split is not None else (anchor[0]+1 if anchor else 0)
     for i in range(sort_start,n-1):
+        prefix = cnf.true
+        if signature:
+            assert anchor is not None
+            k=anchor[0]
+            for j in range(k+1):
+                a_bits=(p[i][j],m[i][j],p[j][i],m[j][i])
+                b_bits=(p[i+1][j],m[i+1][j],p[j][i+1],m[j][i+1])
+                for a,b in zip(a_bits,b_bits):
+                    cnf.add(-prefix,-a,b)
+                    prefix=cnf.both((prefix,-cnf.xor(a,b)))
         for a,b in zip(pc[i],pc[i+1]):
-            cnf.add(-a,b)
-        eq = cnf.both(-cnf.xor(a,b) for a,b in zip(pc[i],pc[i+1]))
+            cnf.add(-prefix,-a,b)
+        eq = cnf.both([prefix]+[-cnf.xor(a,b) for a,b in zip(pc[i],pc[i+1])])
         for a,b in zip(mc[i],mc[i+1]):
             cnf.add(-eq,-a,b)
-    if enhanced:
+    if enhanced and not signature:
         for i in range(max(1,sort_start),n-1):
             eq = cnf.both(-cnf.xor(a,b) for a,b in zip(pc[i]+mc[i],pc[i+1]+mc[i+1]))
             cnf.add(-eq,-m[0][i],m[0][i+1])
             cnf.add(-eq,-p[0][i],edge[0][i+1])
-    for c in cycles(n, max_cycle):
+    if local_rank:
+        assert copies is None
+        width=(n-1).bit_length()
+        for x in range(1<<n):
+            ranks=[[cnf.var() for _ in range(width)] for _ in range(n)]
+            color=[cnf.var() for _ in range(n)]
+            for i in range(n):
+                for j in range(n):
+                    if i==j:continue
+                    active=cnf.xor(outputs[x][i],outputs[x^(1<<j)][i])
+                    same=cnf.true
+                    le=cnf.true
+                    for a,b in zip(ranks[j],ranks[i]):
+                        eq=-cnf.xor(a,b)
+                        same=cnf.both((same,eq))
+                        le=cnf.either((cnf.both((-a,b)),cnf.both((eq,le))))
+                    cnf.add(-active,le)
+                    odd=cnf.xor(color[i],color[j])
+                    cnf.add(-active,-same,-m[i][j],odd)
+                    cnf.add(-active,-same,-p[i][j],-odd)
+    cycle_list = structured_cycles(n,split,max_cycle,feedback is not None) if split is not None else cycles(n,1 if local_rank else max_cycle)
+    for c in cycle_list:
         pred = {c[(k+1)%len(c)]:v for k,v in enumerate(c)}
         existing = [edge[i][j] for i,j in pred.items()]
-        odd = cnf.odd(m[i][j] for i,j in pred.items())
+        odd = cnf.true if base is not None else cnf.odd(m[i][j] for i,j in pred.items())
         conflicts = []
         for j in range(n):
             other = [i for i in c if pred[i]!=j]
@@ -197,7 +275,12 @@ if __name__ == '__main__':
     parser.add_argument('--anchor',nargs=2,type=int)
     parser.add_argument('--near',type=Path)
     parser.add_argument('--distance',type=int,default=4)
+    parser.add_argument('--local-rank',action='store_true')
+    parser.add_argument('--base',type=int)
+    parser.add_argument('--anchor-sign',type=int)
+    parser.add_argument('--signature',action='store_true')
+    parser.add_argument('--feedback',type=int)
     args=parser.parse_args()
-    cnf=build(args.n,not args.general,args.faces,args.enhanced,args.max_cycle,args.copies,args.reduce,args.anchor,json.loads(args.near.read_text())['rows'] if args.near else None,args.distance)
+    cnf=build(args.n,not args.general,args.faces,args.enhanced,args.max_cycle,args.copies,args.reduce,args.anchor,json.loads(args.near.read_text())['rows'] if args.near else None,args.distance,args.local_rank,args.base,args.anchor_sign,args.signature,args.feedback)
     cnf.write(args.output)
     print(f'{args.n}: {cnf.variables} variables, {len(cnf.clauses)} clauses')

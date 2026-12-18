@@ -1,0 +1,97 @@
+#include <algorithm>
+#include <chrono>
+#include <iostream>
+#include <map>
+#include <set>
+#include <sstream>
+#include <vector>
+#include <cadical.hpp>
+#include "network.hpp"
+
+struct Timeout : CaDiCaL::Terminator {
+    std::chrono::steady_clock::time_point end;
+    bool terminate() override { return std::chrono::steady_clock::now()>=end; }
+};
+
+struct Solver {
+    CaDiCaL::Solver sat;
+    int n, variables=0;
+    std::map<std::vector<int>,int> gates;
+    std::set<std::vector<int>> cycles;
+    explicit Solver(int dimension):n(dimension) {sat.set("quiet",1);}
+    int p(int i,int j) const {return 2+i*n+j;}
+    int m(int i,int j) const {return 2+n*n+i*n+j;}
+    void add(const std::vector<int>& clause) {for(int v:clause)sat.add(v); sat.add(0);}
+    int either(std::vector<int> literals) {
+        std::sort(literals.begin(),literals.end());
+        literals.erase(std::unique(literals.begin(),literals.end()),literals.end());
+        if(literals.empty())return -1;
+        if(literals.size()==1)return literals.front();
+        auto it=gates.find(literals);
+        if(it!=gates.end())return it->second;
+        int v=++variables;
+        gates[literals]=v;
+        for(int x:literals)add({-x,v});
+        literals.push_back(-v); add(literals);
+        return v;
+    }
+    int both(std::vector<int> literals) {for(int& v:literals)v=-v;return -either(literals);}
+    int parity(int a,int b) {return either({both({a,-b}),both({-a,b})});}
+    void read(const std::string& filename) {
+        std::ifstream f(filename);
+        std::string line;
+        while(std::getline(f,line)) {
+            std::istringstream in(line);
+            if(line.empty() || line.front()=='c')continue;
+            if(line.front()=='p'){std::string p,cnf;int clauses;in>>p>>cnf>>variables>>clauses;continue;}
+            std::vector<int> clause;int lit;
+            while(in>>lit && lit)clause.push_back(lit);
+            add(clause);
+        }
+    }
+    bool cycle(const std::vector<int>& c) {
+        if(!cycles.insert(c).second)return false;
+        std::vector<int> pred(n,-1),clause;
+        int odd=-1;
+        for(unsigned k=0;k<c.size();++k) {
+            int j=c[k],i=c[(k+1)%c.size()];
+            pred[i]=j;
+            clause.push_back(-either({p(i,j),m(i,j)}));
+            odd=parity(odd,m(i,j));
+        }
+        clause.push_back(-odd);
+        for(int j=0;j<n;++j) {
+            std::vector<int> positive,negative;
+            for(int i:c)if(pred[i]!=j){positive.push_back(p(i,j));negative.push_back(m(i,j));}
+            if(positive.size()>1)clause.push_back(both({either(positive),either(negative)}));
+        }
+        add(clause);return true;
+    }
+    Network model() {
+        Network g{n};
+        for(int i=0;i<n;++i)for(int j=0;j<n;++j){
+            if(sat.val(p(i,j))>0)g.p[i]|=1u<<j;
+            if(sat.val(m(i,j))>0)g.m[i]|=1u<<j;
+        }
+        return g;
+    }
+};
+
+int main(int argc,char** argv) {
+    if(argc!=6)return 2;
+    int n=std::stoi(argv[1]), seconds=std::stoi(argv[3]), seed=std::stoi(argv[4]);
+    Solver s(n); s.sat.set("seed",seed); s.read(argv[2]);
+    Timeout timer;timer.end=std::chrono::steady_clock::now()+std::chrono::seconds(seconds);
+    s.sat.connect_terminator(&timer);
+    for(int round=0;;++round){
+        int status=s.sat.solve();
+        if(status!=10){std::cout<<"status="<<status<<" rounds="<<round<<" cycles="<<s.cycles.size()<<std::endl;return status==20?20:1;}
+        Network g=s.model();Scorer score(g);auto fixed=score.fixed_states();int count=score.bad_cycles();
+        if(!fixed.empty()){std::cerr<<"Invalid fixed point constraint"<<std::endl;return 2;}
+        if(count==0){write(g,argv[5]);std::cout<<"Witness found, rounds="<<round<<std::endl;return 0;}
+        bool changed=false;
+        for(const auto& c:score.paths)changed |= s.cycle(c);
+        if(!changed){std::cerr<<"Cycle encoding mismatch"<<std::endl;return 2;}
+        if(round%100==0)std::cout<<"round="<<round<<" cycles="<<s.cycles.size()<<" variables="<<s.variables<<std::endl;
+    }
+}
