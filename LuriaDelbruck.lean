@@ -1,1 +1,1 @@
-import LuriaDelbruck.Statement
+import LuriaDelbruck.Proof
