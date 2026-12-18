@@ -1,6 +1,6 @@
 # A proof of the critical-threshold conjecture
 
-Source: Anthony G. Pakes, [Mutant Number Laws and Infinite Divisibility](https://doi.org/10.3390/axioms11110584), Axioms 11 (2022), 584, following Theorem 1. The [Left to Solve statement](https://lefttosolve.com/biology/p/luria-delbruck-dsd-threshold) asks for the unique positive roots of each adjacent equality, strict decrease of the roots to zero, and the location of the mode. The following argument addresses these claims and the decreasing-sequence conjecture above the first root. It is a mathematical proof draft awaiting Lean verification.
+Source: Anthony G. Pakes, [Mutant Number Laws and Infinite Divisibility](https://doi.org/10.3390/axioms11110584), Axioms 11 (2022), 584, following Theorem 1. The [Left to Solve statement](https://lefttosolve.com/biology/p/luria-delbruck-dsd-threshold) asks for the unique positive roots of each adjacent equality, strict decrease of the roots to zero, and the location of the mode. The following argument addresses these claims and the decreasing-sequence conjecture above the first root. The proof has been checked in Lean 4.36.0. Its formal statement and the endpoint results are linked from the repository README.
 
 ## 1. Unique crossing in the exponent
 
@@ -32,4 +32,8 @@ For any $g>0$, choose an integer $n>1/g$. The spatial derivative is strictly neg
 
 Put $\gamma_i=r_{i+1}$. If $\gamma_{i+1}<g<\gamma_i$, then $g<r_n$ for $1\le n\le i+1$ and $g>r_n$ for $n\ge i+2$. The adjacent-difference rule shows strict increase to $n=i+2$ and strict decrease thereafter. If $g>\gamma_0$, all differences are negative. At $g=\gamma_i$ exactly the adjacent terms at $i+1$ and $i+2$ tie for the maximum.
 
-The paper's finite canonical sequence has the additional term $r_{K-1}=\theta K(K^{-g}-(K+\delta)^{-g})$ with $0\le\delta<1$. It is at most $\theta\psi_g(K)$. When $g>\gamma_0$, this is less than $\theta\psi_g(K-1)$ for $K\ge2$. The remaining terms are zero. Thus the full finite canonical sequence is nonincreasing in the range of the conjecture, giving discrete self-decomposability by the stated criterion in Pakes.
+The paper's finite canonical sequence has the additional term $r_{K-1}=\theta K(K^{-g}-(K+\delta)^{-g})$ with $0\le\delta<1$. It is at most $\theta\psi_g(K)$. When $g\ge\gamma_0$, the terminal coefficient is at most $\theta\psi_g(K-1)$ for $K\ge2$ and $\theta\ge0$. The remaining terms are zero. At $g=\gamma_0$, the first two terms of the untruncated sequence agree and all later adjacent differences are negative, so the same nonincreasing property holds at the boundary.
+
+For $K\ge3$ and $\theta>0$, the first two canonical coefficients are both untruncated. If $0<g<\gamma_0$, the adjacent-difference rule shows $r_1>r_0$, so the sequence is not nonincreasing. The threshold is therefore necessary and sufficient in that range of $K$. For $K=2$, the terminal coefficient may allow a smaller threshold.
+
+Pakes defines discrete self-decomposability for this compound distribution by the nonincreasing property of the canonical sequence (Definition 2). Fact 2 then gives unimodality and the condition on the mode of the mass function. For $K\ge2$ and $g\ge\gamma_0$, the mass function is nonincreasing precisely when $r_0=\theta(1-2^{-g})\le1$. This gives Theorem 1(b) with its sufficient bound replaced by the exact positive crossing $\gamma_0$. The formal proof establishes the canonical sequence inequalities, including the sharp threshold for $K\ge3$. The probabilistic conclusion follows from the published criterion.
