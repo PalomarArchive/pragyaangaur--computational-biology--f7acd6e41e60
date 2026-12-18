@@ -1,0 +1,109 @@
+{
+  "dimension": 10,
+  "rows": [
+    {
+      "positive": [
+        5,
+        7,
+        9
+      ],
+      "negative": [
+        3,
+        4,
+        6
+      ]
+    },
+    {
+      "positive": [
+        4
+      ],
+      "negative": [
+        0,
+        5,
+        8
+      ]
+    },
+    {
+      "positive": [
+        8,
+        9
+      ],
+      "negative": [
+        5
+      ]
+    },
+    {
+      "positive": [
+        8
+      ],
+      "negative": [
+        5
+      ]
+    },
+    {
+      "positive": [
+        6
+      ],
+      "negative": []
+    },
+    {
+      "positive": [
+        0,
+        2
+      ],
+      "negative": [
+        1,
+        3,
+        4,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "positive": [],
+      "negative": [
+        2,
+        3,
+        5,
+        7,
+        9
+      ]
+    },
+    {
+      "positive": [
+        0,
+        5
+      ],
+      "negative": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "positive": [],
+      "negative": [
+        5
+      ]
+    },
+    {
+      "positive": [
+        0,
+        2,
+        3,
+        4,
+        8
+      ],
+      "negative": [
+        5
+      ]
+    }
+  ],
+  "status": "rejected near-witness",
+  "fixed_points": [
+    264
+  ],
+  "local_negative_cycles": []
+}

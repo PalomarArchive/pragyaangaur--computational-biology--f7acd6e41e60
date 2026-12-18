@@ -189,10 +189,10 @@ def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None,
             at_least_two=cnf.unary_count(edge[i])[1]
             for j in range(n):cnf.add(-m[i][j],at_least_two)
     if near is not None:
-        assert len(near)==n
+        assert len(near)<=n
         changes=[]
         for i,row in enumerate(near):
-            for j in range(n):
+            for j in range(len(near)):
                 if j in row["positive"]:changes.append(-p[i][j])
                 elif j in row["negative"]:changes.append(-m[i][j])
                 else:changes.append(edge[i][j])

@@ -20,3 +20,5 @@ For dimension eight, the exhaustive anchored cases were all refuted and independ
 For dimension nine, all 28 anchored cases have now been excluded. The case list and checked binary LRAT hashes are in [certificates-9.json](certificates-9.json). The shortest-anchor and unary-switching reductions used for this bound are justified in [encoding.md](encoding.md). The resulting interval is $10\leq d_\wedge\leq12$.
 
 The consolidated case certificates can be independently regenerated with `python3 and-nets/replay-list.py and-nets/certificates-9.json --workers 2` from the repository root. This script checks that each generated CNF matches the original checksum before giving a newly produced certificate to Lean. The individual cases use the exact options recorded in their manifest.
+
+The local end-to-end check `./verify-bound.sh` regenerates and rechecks the lower-bound certificates and evaluates the upper-bound witness. It prints the certified enclosure as its last line. This local workflow uses CaDiCaL and Lean, and the individual cases can be replayed separately.

@@ -18,6 +18,7 @@ struct Solver {
     int n, variables=0;
     std::map<std::vector<int>,int> gates;
     std::set<std::vector<int>> cycles;
+    std::set<Mask> states;
     explicit Solver(int dimension):n(dimension) {sat.set("quiet",1);}
     int p(int i,int j) const {return 2+i*n+j;}
     int m(int i,int j) const {return 2+n*n+i*n+j;}
@@ -67,6 +68,24 @@ struct Solver {
         }
         add(clause);return true;
     }
+    bool state(Mask x) {
+        if(!states.insert(x).second)return false;
+        int width=std::bit_width(unsigned(n-1));
+        std::vector<std::vector<int>> ranks(n,std::vector<int>(width));
+        std::vector<int> color(n);
+        for(int i=0;i<n;++i){for(int k=0;k<width;++k)ranks[i][k]=++variables;color[i]=++variables;}
+        for(int i=0;i<n;++i)for(int j=0;j<n;++j){
+            if(i==j)continue;
+            std::vector<int> conditions{either({p(i,j),m(i,j)})};
+            for(int k=0;k<n;++k)if(k!=j)conditions.push_back((x&(1u<<k))?-m(i,k):-p(i,k));
+            int active=both(conditions),same=1,le=1;
+            for(int k=0;k<width;++k){int a=ranks[j][k],b=ranks[i][k],eq=-parity(a,b);
+                same=both({same,eq});le=either({both({-a,b}),both({eq,le})});}
+            add({-active,le});int odd=parity(color[i],color[j]);
+            add({-active,-same,-m(i,j),odd});add({-active,-same,-p(i,j),-odd});
+        }
+        return true;
+    }
     Network model() {
         Network g{n};
         for(int i=0;i<n;++i)for(int j=0;j<n;++j){
@@ -78,7 +97,8 @@ struct Solver {
 };
 
 int main(int argc,char** argv) {
-    if(argc!=6)return 2;
+    if(argc!=6 && argc!=7)return 2;
+    bool hybrid=argc==7;
     int n=std::stoi(argv[1]), seconds=std::stoi(argv[3]), seed=std::stoi(argv[4]);
     Solver s(n); s.sat.set("seed",seed); s.read(argv[2]);
     Timeout timer;timer.end=std::chrono::steady_clock::now()+std::chrono::seconds(seconds);
@@ -90,8 +110,11 @@ int main(int argc,char** argv) {
         if(!fixed.empty()){std::cerr<<"Invalid fixed point constraint"<<std::endl;return 2;}
         if(count==0){write(g,argv[5]);std::cout<<"Witness found, rounds="<<round<<std::endl;return 0;}
         bool changed=false;
-        for(const auto& c:score.paths)changed |= s.cycle(c);
+        for(const auto& c:score.paths){
+            changed |= s.cycle(c);
+            if(hybrid){Mask x=0;for(unsigned k=0;k<c.size();++k){int j=c[k],i=c[(k+1)%c.size()];x|=g.p[i]&~(1u<<j);}s.state(x);}
+        }
         if(!changed){std::cerr<<"Cycle encoding mismatch"<<std::endl;return 2;}
-        if(round%100==0)std::cout<<"round="<<round<<" cycles="<<s.cycles.size()<<" variables="<<s.variables<<std::endl;
+        if(round%100==0)std::cout<<"round="<<round<<" cycles="<<s.cycles.size()<<" states="<<s.states.size()<<" variables="<<s.variables<<std::endl;
     }
 }
