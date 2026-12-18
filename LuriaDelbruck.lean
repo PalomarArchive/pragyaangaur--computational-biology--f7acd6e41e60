@@ -1,1 +1,1 @@
-import LuriaDelbruck.Proof
+import LuriaDelbruck.Consequences
