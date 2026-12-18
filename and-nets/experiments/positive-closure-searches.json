@@ -1874,5 +1874,45 @@
       "rounds": 3,
       "cycles": 38
     }
-  ]
+  ],
+  "dimension_10_length8_symbolic_faces_cycles6": [
+    {
+      "dimension": 10,
+      "length": 8,
+      "distance": 2,
+      "status": 20,
+      "symbolic_faces": true,
+      "faces": 2,
+      "max_cycle": 6
+    },
+    {
+      "dimension": 10,
+      "length": 8,
+      "distance": 1,
+      "status": 20,
+      "symbolic_faces": true,
+      "faces": 2,
+      "max_cycle": 6
+    },
+    {
+      "dimension": 10,
+      "length": 8,
+      "distance": 4,
+      "status": 20,
+      "symbolic_faces": true,
+      "faces": 2,
+      "max_cycle": 6
+    }
+  ],
+  "pause": {
+    "remaining_anchor_lengths": [
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "dimension_10_certified_cases": 16,
+    "pending_searches_interrupted": true
+  }
 }

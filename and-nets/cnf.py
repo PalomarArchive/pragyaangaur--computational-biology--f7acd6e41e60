@@ -101,7 +101,7 @@ def structured_cycles(n, base, max_cycle=None, signed=False):
         yield from visit([start])
 
 
-def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None, reduce=False, anchor=None, near=None, distance=0, local_rank=False, base=None, anchor_sign=None, signature=False, feedback=None, bad_anchor=False, switch_unary=False, shortest_anchor=False, context_reduce=False, positive_closure=False, positive_order=False, collapsed=False, ancestor_order=False, positive_roots=None, positive_classes=None, symbolic_faces=False):
+def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None, reduce=False, anchor=None, near=None, distance=0, local_rank=False, base=None, anchor_sign=None, signature=False, feedback=None, bad_anchor=False, switch_unary=False, shortest_anchor=False, context_reduce=False, positive_closure=False, positive_order=False, collapsed=False, ancestor_order=False, positive_roots=None, positive_classes=None, symbolic_faces=False, face_closure=False):
     cnf = CNF()
     p = [[cnf.var() for _ in range(n)] for _ in range(n)]
     m = [[cnf.var() for _ in range(n)] for _ in range(n)]
@@ -166,6 +166,9 @@ def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None,
             match = [cnf.both(-inherited[i][j] for j in range(n) if x & (1 << j))
                      for i in range(n)]
             cnf.add(*(-match[i] if x & (1 << i) else match[i] for i in range(n)))
+    zero_face_states = {}
+    if face_closure:
+        assert symbolic_faces and positive_closure and faces
     if faces:
         assert minimal
         for k in range(1,faces+1):
@@ -176,6 +179,8 @@ def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None,
                         values_by_vertex = dict(zip(fixed,values))
                         state = [cnf.var() if i in free else (cnf.true if values_by_vertex[i] else -cnf.true)
                                  for i in range(n)]
+                        if face_closure and k==1 and values==(0,):
+                            zero_face_states[fixed[0]]=state
                         matches = [cnf.both([cnf.either((-p[i][j],state[j])) for j in range(n)] +
                                             [cnf.either((-m[i][j],-state[j])) for j in range(n)])
                                    for i in range(n)]
@@ -233,6 +238,10 @@ def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None,
                 cnf.add(-p[i][j], ancestor[i][j])
                 for k in range(n):
                     cnf.add(-ancestor[i][j], -ancestor[j][k], ancestor[i][k])
+        for i,state in zero_face_states.items():
+            for j in range(n):
+                if i!=j:
+                    cnf.add(-ancestor[i][j],state[j])
         if ancestor_order:
             counts = [cnf.unary_count(row) for row in ancestor]
             negative_counts = [cnf.unary_count(row) for row in m]
@@ -411,7 +420,8 @@ if __name__ == '__main__':
     parser.add_argument('--positive-roots',type=int)
     parser.add_argument('--positive-classes',type=int,nargs='+')
     parser.add_argument('--symbolic-faces',action='store_true')
+    parser.add_argument('--face-closure',action='store_true')
     args=parser.parse_args()
-    cnf=build(args.n,not args.general,args.faces,args.enhanced,args.max_cycle,args.copies,args.reduce,args.anchor,json.loads(args.near.read_text())['rows'] if args.near else None,args.distance,args.local_rank,args.base,args.anchor_sign,args.signature,args.feedback,args.bad_anchor,args.switch_unary,args.shortest_anchor,args.context_reduce,args.positive_closure,args.positive_order,args.collapsed,args.ancestor_order,args.positive_roots,args.positive_classes,args.symbolic_faces)
+    cnf=build(args.n,not args.general,args.faces,args.enhanced,args.max_cycle,args.copies,args.reduce,args.anchor,json.loads(args.near.read_text())['rows'] if args.near else None,args.distance,args.local_rank,args.base,args.anchor_sign,args.signature,args.feedback,args.bad_anchor,args.switch_unary,args.shortest_anchor,args.context_reduce,args.positive_closure,args.positive_order,args.collapsed,args.ancestor_order,args.positive_roots,args.positive_classes,args.symbolic_faces,args.face_closure)
     cnf.write(args.output)
     print(f'{args.n}: {cnf.variables} variables, {len(cnf.clauses)} clauses')

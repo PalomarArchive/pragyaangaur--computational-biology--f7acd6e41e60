@@ -23,6 +23,8 @@ The consolidated case certificates can be independently regenerated with `python
 
 The local end-to-end check `./verify-bound.sh` regenerates and rechecks the lower-bound certificates and evaluates the upper-bound witness. It prints the certified enclosure as its last line. This local workflow uses CaDiCaL and Lean, and the individual cases can be replayed separately.
 
-Thirteen dimension-ten shortest-anchor cases have been independently excluded, including the length-two case, four length-eight cases, and every length-nine case. The checked certificate hashes are recorded in [certificates-10-partial.json](certificates-10-partial.json). It can be replayed with `python3 and-nets/replay-list.py and-nets/certificates-10-partial.json`. The positive-edge closure and negative-input expansion documented in [encoding.md](encoding.md) are additional exact search restrictions.
+Sixteen of the 36 dimension-ten shortest-anchor cases have been independently excluded, including the length-two case and every length-eight and length-nine case. The checked certificate hashes are recorded in [certificates-10-partial.json](certificates-10-partial.json). It can be replayed with `python3 and-nets/replay-list.py and-nets/certificates-10-partial.json`. The positive-edge closure and negative-input expansion documented in [encoding.md](encoding.md) are additional exact search restrictions.
 
 The [positive-closure formalization](PositiveClosure.lean) can be checked directly with `lean and-nets/PositiveClosure.lean` from the repository root. The three reduction theorems report only standard Lean axioms.
+
+At the pause on 19 December 2026, the remaining 20 dimension-ten cases are exactly the anchor lengths three through seven. The symbolic two-coordinate face encoding produced the last four high-anchor refutations. Dimension eleven remains open. No smaller witness was found, and the certified interval is still 10 to 12.

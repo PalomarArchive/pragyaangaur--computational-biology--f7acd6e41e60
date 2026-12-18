@@ -14,4 +14,6 @@ The positive-ancestor closure restriction excludes negative arcs between vertice
 
 A broader search allowing any negative quotient and using the incremental cycle and state checks generated the two rejected networks [dimension ten](near-10-classes.json) and [dimension eleven](near-11-classes.json). Each is fixed-point-free and has precisely one local negative cycle, of length six. The ten-variable network was also tested with single vertex insertion. The tabu search explores all single-edge modifications at each iteration, with temporary reversal restrictions, and has likewise not established a new witness.
 
-The strengthened dimension-ten case search has independently verified certificates for 13 of the 36 shortest-anchor cases, including additional cases obtained with positive closure and context reduction. See [the certificate manifest](../certificates-10-partial.json) for the exact options and hashes.
+The strengthened dimension-ten case search has independently verified certificates for 16 of the 36 shortest-anchor cases, including additional cases obtained with positive closure and context reduction. See [the certificate manifest](../certificates-10-partial.json) for the exact options and hashes.
+
+The session was paused after the last three length-eight cases were independently certified. The pending symbolic runs for lengths three through seven were interrupted at the user’s request; no conclusion is drawn from their partial logs. No unattended search is running.
