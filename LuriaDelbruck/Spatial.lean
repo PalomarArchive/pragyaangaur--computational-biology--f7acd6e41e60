@@ -85,7 +85,7 @@ lemma psi_hasDeriv (g : ℝ) {x : ℝ} (hx : 0 < x) :
     have hxp := (Real.rpow_pos_of_pos hx g).ne'
     have hx1p := (Real.rpow_pos_of_pos hx1 g).ne'
     field_simp
-    <;> ring
+    ring
 
 lemma psi_continuousOn (g : ℝ) : ContinuousOn (psi g) (Ioi 0) := by
   intro x hx

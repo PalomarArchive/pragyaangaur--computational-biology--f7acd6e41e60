@@ -69,7 +69,7 @@ lemma crossing_one_neg {x : ℝ} (hx : 0 < x) : crossing x 1 < 0 := by
   have h := crossing_diff hx 1
   rw [psi_one (by positivity : 0 < x+1), psi_one hx] at h
   have hp : 0 < exp (log (x+1) * (-1)) := Real.exp_pos _
-  have hn : 1/(x+1+1) < 1/(x+1) := by gcongr <;> linarith
+  have hn : 1/(x+1+1) < 1/(x+1) := by gcongr; linarith
   by_contra! hnn
   have hm := mul_nonneg hp.le hnn
   linarith

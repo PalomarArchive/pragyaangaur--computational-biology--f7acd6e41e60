@@ -24,19 +24,19 @@ lemma threshold_step_sign (i : ℕ) :
     have hp := mul_pos (Real.exp_pos (log ((i : ℝ)+1+1)*(-g))) (hs.1 g hg hgr)
     rw [← hd] at hp
     have h := sub_pos.mp hp
-    convert h using 2 <;> ring
+    convert h using 2; ring
   · intro g hgr
     have hd := crossing_diff hx g
     have hn := mul_neg_of_pos_of_neg (Real.exp_pos (log ((i : ℝ)+1+1)*(-g))) (hs.2 g hgr)
     rw [← hd] at hn
     have h := sub_neg.mp hn
-    convert h using 2 <;> ring
+    convert h using 2; ring
 
 lemma threshold_eq (i : ℕ) : psi (threshold i) ((i : ℝ)+1) = psi (threshold i) ((i : ℝ)+2) := by
   have hd := crossing_diff (show 0 < (i : ℝ)+1 by positivity) (threshold i)
   rw [(threshold_spec i).2.2, mul_zero] at hd
   have h := (sub_eq_zero.mp hd).symm
-  convert h using 2 <;> ring
+  convert h using 2; ring
 
 lemma threshold_unique (i : ℕ) {g : ℝ} (hg : 0 < g) :
     psi g ((i : ℝ)+1) = psi g ((i : ℝ)+2) ↔ g = threshold i := by
@@ -60,9 +60,9 @@ lemma threshold_lt_of_step_lt (i : ℕ) {g : ℝ} (hg : 0 < g)
 lemma threshold_succ_lt (i : ℕ) : threshold (i+1) < threshold i := by
   apply threshold_lt_of_step_lt (i+1) (threshold_pos i)
   have h := psi_next_lt_after_eq (threshold_pos i) (show 0 < (i : ℝ)+1 by positivity)
-    (by convert threshold_eq i using 2 <;> ring)
+    (by convert threshold_eq i using 2; ring)
   push_cast
-  convert h using 2 <;> ring
+  convert h using 2
 
 lemma threshold_strictAnti : StrictAnti threshold := strictAnti_nat_of_succ_lt threshold_succ_lt
 
@@ -75,7 +75,7 @@ lemma threshold_tendsto_zero : Tendsto threshold atTop (nhds 0) := by
     obtain ⟨n, hn⟩ := exists_nat_gt (1/g : ℝ)
     have htail : psi g ((n : ℝ)+2) < psi g ((n : ℝ)+1) := by
       have h := psi_next_lt_tail hg (show 1/g < (n : ℝ)+1 by linarith)
-      convert h using 2 <;> ring
+      convert h using 2; ring
     have h := threshold_lt_of_step_lt n hg htail
     exact eventually_atTop.mpr ⟨n, fun i hi => lt_of_le_of_lt (threshold_strictAnti.antitone hi) h⟩
 
