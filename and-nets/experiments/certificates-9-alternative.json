@@ -1,0 +1,83 @@
+[
+  {
+    "length": 2,
+    "distance": 1,
+    "status": 20,
+    "seconds": 11.97,
+    "dimension": 9,
+    "cnf_sha256": "de1996c77fd8a1a024a25c1ae03c14ab748296c439bbdf33ad913b8bc37046f6",
+    "lrat_sha256": "e22f2bf53c322c904f74913d76e93045649d430818d4c85634d175fbf576bd70",
+    "proof_format": "binary",
+    "lean_checker": "LRAT certificate verified (2546841 clauses, 207112 actions)"
+  },
+  {
+    "length": 3,
+    "distance": 1,
+    "status": 20,
+    "seconds": 112.29,
+    "dimension": 9,
+    "cnf_sha256": "cba6cbb340ec1e5cd7cf64a094386968940e8e39cf95ba6c5577251d0ffe36f4",
+    "lrat_sha256": "99078df24c58813b8fdf6e321304de9fdfa59d661cb3033df1a8c327b9106e8c",
+    "proof_format": "binary",
+    "lean_checker": "LRAT certificate verified (2546632 clauses, 5220899 actions)"
+  },
+  {
+    "length": 4,
+    "distance": 1,
+    "status": 20,
+    "seconds": 68.91,
+    "dimension": 9,
+    "cnf_sha256": "e75f5c6af3fb6c4c69f4a65ee1921fa84ff262513de059625c9c5ca959795a9d",
+    "lrat_sha256": "1ffd9013f7af0faca344ab0ca76355f7c316ba6d81f304ea84f77ff6efcc3579",
+    "proof_format": "binary",
+    "lean_checker": "LRAT certificate verified (2546423 clauses, 4551516 actions)"
+  },
+  {
+    "length": 4,
+    "distance": 2,
+    "status": 20,
+    "seconds": 94.26,
+    "dimension": 9,
+    "cnf_sha256": "5ef285a41b1a6d2261cdba7286a87470eed07cef9495aac7634e55f82e51c739",
+    "lrat_sha256": "d31e5391b249b7e32c7b4742a8d181f4b49d7d3e302c626ed363b81203fa8383",
+    "proof_format": "binary",
+    "lean_checker": "LRAT certificate verified (2546423 clauses, 4142163 actions)"
+  },
+  {
+    "length": 4,
+    "distance": 3,
+    "status": 20,
+    "seconds": 98.39,
+    "dimension": 9,
+    "cnf_sha256": "3f33957e1a059cee3c2ecf513fee68a033ca7190ed52cd87a1e3044ea06b3330",
+    "lrat_sha256": "934f317e68fbe472c236ef0c8feb252c72309d58e2f637635d8eaa86b225297d",
+    "proof_format": "binary",
+    "lean_checker": "LRAT certificate verified (2546423 clauses, 5019634 actions)"
+  },
+  {
+    "length": 5,
+    "distance": 2,
+    "status": 20,
+    "seconds": 95.99,
+    "dimension": 9,
+    "cnf_sha256": "4343be33e1ce3e1923cd7473f956d337ebd6149a7900c0e488f6764fbe0e4ffd",
+    "lrat_sha256": "9b389127c550193ec63bf4d8f7e114ec6eacc7e19e8433dcdf767070cea1c604",
+    "proof_format": "binary",
+    "lean_checker": "LRAT certificate verified (2546214 clauses, 4407177 actions)"
+  },
+  {
+    "length": 5,
+    "distance": 3,
+    "status": 20,
+    "seconds": 61.48,
+    "faces": 2,
+    "reduce": true,
+    "signature": true,
+    "max_cycle": 6,
+    "dimension": 9,
+    "cnf_sha256": "a6022cc3243d85e93e0d436cb675475dccbf70ca4a78d697b4fc260910709da7",
+    "lrat_sha256": "a613d48fa2b03b4745c57e6c9cea38bdc23791ca33428d32990e32371f910bc1",
+    "proof_format": "binary",
+    "lean_checker": "LRAT certificate verified (557405 clauses, 1196988 actions)"
+  }
+]

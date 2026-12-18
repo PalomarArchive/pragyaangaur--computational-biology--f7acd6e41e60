@@ -14,25 +14,27 @@ def digest(path):
         return hashlib.file_digest(stream,'sha256').hexdigest()
 
 
-def certify(n,k,d,faces,reduced,existing):
+def certify(n,k,d,faces,reduced,existing,sig=False,max_cycle=None,unary=False,shortest=False,binary=False,timeout=None):
     with tempfile.TemporaryDirectory() as temp:
         root=Path(temp)
         cnf=root/'problem.cnf'
         proof=root/'proof.lrat'
         if existing is None:
-            formula=build(n,True,faces,True,reduce=reduced,anchor=(k,d))
+            formula=build(n,True,faces,True,max_cycle=max_cycle,reduce=reduced,anchor=(k,d),signature=sig,switch_unary=unary,shortest_anchor=shortest)
             formula.write(cnf)
         else:
             cnf=existing/f'{n}-{k}-{d}.cnf'
         with (root/'solver.log').open('w') as out:
-            result=subprocess.run(['cadical','--lrat','--no-binary',str(cnf),str(proof)],stdout=out,stderr=subprocess.STDOUT)
+            flags=['--lrat','--binary' if binary else '--no-binary']
+            if timeout:flags+=['-t',str(timeout)]
+            result=subprocess.run(['cadical',*flags,str(cnf),str(proof)],stdout=out,stderr=subprocess.STDOUT)
         if result.returncode!=20:
-            raise RuntimeError(f'Case {n},{k},{d} did not refute')
+            return {'dimension':n,'length':k,'distance':d,'status':result.returncode}
         checked=subprocess.run(['lean','--run',str(Path(__file__).resolve().parent/'CheckLRAT.lean'),str(cnf),str(proof)],capture_output=True,text=True,check=True)
         with cnf.open() as stream:
             _,_,variables,clauses=stream.readline().split()
         return {'dimension':n,'length':k,'distance':d,'faces':faces,'reduce':reduced,
-                'variables':int(variables),'clauses':int(clauses),'cnf_sha256':digest(cnf),
+                'variables':int(variables),'clauses':int(clauses),'cnf_sha256':digest(cnf), 'signature':sig, 'max_cycle':max_cycle, 'switch_unary':unary, 'shortest_anchor':shortest, 'proof_format':'binary' if binary else 'text',
                 'lrat_sha256':digest(proof),'lean_checker':checked.stdout.strip()}
 
 
@@ -44,9 +46,17 @@ if __name__=='__main__':
     parser.add_argument('--reduce',action='store_true')
     parser.add_argument('--existing',type=Path)
     parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--signature',action='store_true')
+    parser.add_argument('--max-cycle',type=int)
+    parser.add_argument('--switch-unary',action='store_true')
+    parser.add_argument('--shortest-anchor',action='store_true')
+    parser.add_argument('--binary',action='store_true')
+    parser.add_argument('--timeout',type=int)
+    parser.add_argument('--length-min',type=int,default=2)
+    parser.add_argument('--length-max',type=int)
     args=parser.parse_args()
     with concurrent.futures.ProcessPoolExecutor(max_workers=args.workers) as executor:
-        futures=[executor.submit(certify,args.n,k,d,args.faces,args.reduce,args.existing) for k in range(2,args.n) for d in range(1,k)]
+        futures=[executor.submit(certify,args.n,k,d,args.faces,args.reduce,args.existing,args.signature,args.max_cycle,args.switch_unary,args.shortest_anchor,args.binary,args.timeout) for k in range(args.length_min,min(args.n,(args.length_max or args.n-1)+1)) for d in range(1,k)]
         results=[]
         for future in concurrent.futures.as_completed(futures):
             result=future.result();results.append(result)

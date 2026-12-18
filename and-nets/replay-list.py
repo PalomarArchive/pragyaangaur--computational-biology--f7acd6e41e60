@@ -1,0 +1,45 @@
+"""Regenerate a manifest of anchored certificates and recheck every result."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+from concurrent.futures import ProcessPoolExecutor,as_completed
+from cnf import build
+
+
+def digest(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream,'sha256').hexdigest()
+
+
+def replay(record):
+    n,k,d=record['dimension'],record['length'],record['distance']
+    with tempfile.TemporaryDirectory() as temp:
+        root=Path(temp)
+        cnf=root/'problem.cnf';proof=root/'proof.lrat'
+        formula=build(n,True,record.get('faces',1),True,max_cycle=record.get('max_cycle'),
+                      reduce=record.get('reduce',True),anchor=(k,d),signature=record.get('signature',False),
+                      bad_anchor=record.get('bad_anchor',False),switch_unary=record.get('switch_unary',False),
+                      shortest_anchor=record.get('shortest_anchor',False))
+        formula.write(cnf)
+        if digest(cnf)!=record['cnf_sha256']:
+            raise RuntimeError(f'CNF checksum mismatch for {n},{k},{d}')
+        binary=record.get('proof_format','text')=='binary'
+        with (root/'solver.log').open('w') as log:
+            status=subprocess.run(['cadical','--lrat','--binary' if binary else '--no-binary',str(cnf),str(proof)],stdout=log,stderr=subprocess.STDOUT).returncode
+        if status!=20:raise RuntimeError(f'Wrong solver status for {n},{k},{d}: {status}')
+        result=subprocess.run(['lean','--run',str(Path(__file__).resolve().parent/'CheckLRAT.lean'),str(cnf),str(proof)],capture_output=True,text=True,check=True)
+        return f'{n},{k},{d}: {result.stdout.strip()}'
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('manifest',type=Path)
+    parser.add_argument('--workers',type=int,default=1)
+    args=parser.parse_args()
+    records=json.loads(args.manifest.read_text())
+    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+        for result in as_completed(pool.submit(replay,r) for r in records):
+            print(result.result(),flush=True)

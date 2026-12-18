@@ -12,11 +12,16 @@
 
 #include "network.hpp"
 
+bool favor_long_cycles=false;
 struct Score {
     int fixed, cycles, localized;
     std::vector<Mask> states;
     std::vector<std::vector<int>> paths;
-    double value(int weight) const { return weight*fixed+cycles+0.12*std::log2(1+localized); }
+    double value(int weight) const {
+        double penalty=cycles;
+        if(favor_long_cycles) for(const auto& c:paths) penalty+=std::max(0, 1<<(std::max(0,5-int(c.size()))));
+        return weight*fixed+penalty+0.12*std::log2(1+localized);
+    }
 };
 Score score(const Network& g) {
     Scorer s(g); auto states=s.fixed_states(); int cycles=s.bad_cycles();
@@ -78,6 +83,7 @@ int main(int argc,char** argv) {
     auto end=std::chrono::steady_clock::now()+std::chrono::seconds(seconds);
     double global=1e9;
     Network seedNetwork{};
+    favor_long_cycles=argc>6;
     if(argc>5){std::ifstream in(argv[5]);in>>seedNetwork.n;for(int i=0;i<seedNetwork.n;++i)in>>seedNetwork.p[i]>>seedNetwork.m[i];}
     Network best{};
     auto rand01=[&](){return std::generate_canonical<double,32>(rng);};
@@ -104,10 +110,10 @@ int main(int argc,char** argv) {
             if(rng()%4) targeted_edit(h,s,rng); else random_edit(h,rng);
             if(rng()%20==0) random_edit(h,rng);
             bool dense=false;
-            for(int i=0;i<n;++i)if(std::popcount(h.p[i]|h.m[i])>6)dense=true;
+            for(int i=0;i<n;++i)if(std::popcount(h.p[i]|h.m[i])>(favor_long_cycles?8:6))dense=true;
             if(dense)continue;
             Score t=score(h);
-            double temp=0.05+1.1*(1.0-double(step)/10000);
+            double temp=0.05+(favor_long_cycles?2.5:1.1)*(1.0-double(step)/10000);
             double delta=t.value(weight)-s.value(weight);
             if(delta<=0 || rand01()<std::exp(-delta/temp)) {g=h;s=t;}
         }

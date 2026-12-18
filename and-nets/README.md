@@ -2,7 +2,7 @@
 
 An and-net is a Boolean network whose component functions are conjunctions of positive or negative literals. The question is the least dimension in which such a network can avoid both a fixed point and a negative cycle in every local interaction graph. Ruet's construction has dimension twelve. Tonello, Farcot and Chaouiya exclude all Boolean networks of dimensions up to five. The catalogue entry is [Left to Solve](https://lefttosolve.com/biology/p/and-net-no-local-negative-cycle-no-fixed-point-min-dimension).
 
-The current searches exclude dimensions six, seven and eight through SAT certificates. An exact derivative checker has reproduced Ruet's dimension-twelve witness. Further search for smaller witnesses is active.
+The current searches exclude dimensions six, seven, eight and nine through SAT certificates. An exact derivative checker has reproduced Ruet's dimension-twelve witness. Further search for smaller witnesses is active.
 
 - [Ruet (2016)](https://arxiv.org/abs/1512.01573), Negative local feedbacks in Boolean networks.
 - [Tonello, Farcot and Chaouiya (2018)](https://arxiv.org/abs/1803.02095), Local negative circuits and cyclic attractors in Boolean networks with at most five components.
@@ -11,8 +11,12 @@ The current searches exclude dimensions six, seven and eight through SAT certifi
 
 The lower-bound encoding and its correctness argument are in [encoding.md](encoding.md). Run `./replay.sh 6` and `./replay.sh 7` from this directory with CaDiCaL 3.0.1 and the repository's Lean toolchain. Each command regenerates the DIMACS formula and its LRAT certificate, then rechecks the certificate using Lean's independently verified LRAT checker. The hashes and audit results are recorded in [certificates.json](certificates.json).
 
-Run `python3 verify.py ruet-12.json` to check the known upper-bound witness by evaluating every state and every local graph. The current certified interval is $9\leq d_\wedge\leq12$.
+Run `python3 verify.py ruet-12.json` to check the known upper-bound witness by evaluating every state and every local graph. The current certified interval is $10\leq d_\wedge\leq12$.
 
 The anchored search uses the internally local negative-cycle theorem stated in Ruet's Theorem 1(4), along with a reduction lemma for uniform outgoing signs. The proof of the reduction and the case partition appears in [encoding.md](encoding.md). The `anchor-search.py` driver searches individual cases, and `certify-anchors.py` replays their LRAT certificates with the same independent checker.
 
 For dimension eight, the exhaustive anchored cases were all refuted and independently checked. Their 21 CNF and LRAT checksum pairs and Lean checker results are in [certificates-8.json](certificates-8.json). To regenerate them, from the repository root run `python3 and-nets/certify-anchors.py 8 --reduce --output /tmp/and8-certificates.json`.
+
+For dimension nine, all 28 anchored cases have now been excluded. The case list and checked binary LRAT hashes are in [certificates-9.json](certificates-9.json). The shortest-anchor and unary-switching reductions used for this bound are justified in [encoding.md](encoding.md). The resulting interval is $10\leq d_\wedge\leq12$.
+
+The consolidated case certificates can be independently regenerated with `python3 and-nets/replay-list.py and-nets/certificates-9.json --workers 2` from the repository root. This script checks that each generated CNF matches the original checksum before giving a newly produced certificate to Lean. The individual cases use the exact options recorded in their manifest.

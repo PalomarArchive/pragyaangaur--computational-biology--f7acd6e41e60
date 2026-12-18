@@ -101,7 +101,7 @@ def structured_cycles(n, base, max_cycle=None, signed=False):
         yield from visit([start])
 
 
-def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None, reduce=False, anchor=None, near=None, distance=0, local_rank=False, base=None, anchor_sign=None, signature=False, feedback=None):
+def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None, reduce=False, anchor=None, near=None, distance=0, local_rank=False, base=None, anchor_sign=None, signature=False, feedback=None, bad_anchor=False, switch_unary=False, shortest_anchor=False, context_reduce=False):
     cnf = CNF()
     p = [[cnf.var() for _ in range(n)] for _ in range(n)]
     m = [[cnf.var() for _ in range(n)] for _ in range(n)]
@@ -172,6 +172,22 @@ def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None,
             cnf.add(*(m[i][j] for i in range(n)))
             atleast_two = cnf.unary_count(edge[j])[1]
             cnf.add(atleast_two,*(p[i][j] for i in range(n)))
+    if context_reduce:
+        assert minimal
+        for v in range(n):
+            targets=[]
+            for i in range(n):
+                if i==v:continue
+                compatible=cnf.both(-cnf.either((cnf.both((p[v][j],m[i][j])),cnf.both((m[v][j],p[i][j])))) for j in range(n))
+                missing=[cnf.both((edge[v][j],-edge[i][j])) for j in range(n)]
+                at_least_two=cnf.unary_count(missing)[1]
+                targets.append(cnf.both((m[i][v],compatible,at_least_two)))
+            cnf.add(*(p[i][v] for i in range(n)),*targets)
+    if switch_unary:
+        assert minimal
+        for i in range(n):
+            at_least_two=cnf.unary_count(edge[i])[1]
+            for j in range(n):cnf.add(-m[i][j],at_least_two)
     if near is not None:
         assert len(near)==n
         changes=[]
@@ -195,6 +211,33 @@ def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None,
             assert anchor_sign.bit_count()%2 == 1 and 0 <= anchor_sign < (1<<k)
             for j in range(k):
                 cnf.add(m[(j+1)%k][j] if anchor_sign & (1<<j) else -m[(j+1)%k][j])
+        if bad_anchor:
+            assert reduce
+            chordfree=[cnf.both(-m[t][j] for t in range(k) if t!=j and t!=(j+1)%k) for j in range(k)]
+            bad=[]
+            for start in range(k):
+                # The subdivided, reversed cycle has a bad original vertex.
+                parity=-cnf.true
+                constraints=[chordfree[start]]
+                w=start
+                for _ in range(k-1):
+                    prev=(w-1)%k
+                    parity=cnf.xor(parity,m[w][prev])
+                    w=prev
+                    constraints.append(cnf.either((-parity,chordfree[w])))
+                bad.append(cnf.both(constraints))
+                # Or its bad vertex is a subdivision of a positive cycle edge.
+                prev=(start-1)%k
+                parity=cnf.true
+                constraints=[p[start][prev],chordfree[prev]]
+                w=prev
+                for _ in range(k-1):
+                    prev=(w-1)%k
+                    parity=cnf.xor(parity,m[w][prev])
+                    w=prev
+                    constraints.append(cnf.either((-parity,chordfree[w])))
+                bad.append(cnf.both(constraints))
+            cnf.add(cnf.either(bad))
     # Simultaneous relabeling permits sorting by numbers of positive and negative inputs.
     pc = [cnf.unary_count(r) for r in p]
     mc = [cnf.unary_count(r) for r in m]
@@ -246,7 +289,8 @@ def build(n, minimal=True, faces=0, enhanced=False, max_cycle=None, copies=None,
         existing = [edge[i][j] for i,j in pred.items()]
         odd = cnf.true if base is not None else cnf.odd(m[i][j] for i,j in pred.items())
         conflicts = []
-        for j in range(n):
+        sources = c if shortest_anchor and len(c)<anchor[0] else range(n)
+        for j in sources:
             other = [i for i in c if pred[i]!=j]
             if len(other)>1:
                 positive = cnf.either(p[i][j] for i in other)
@@ -280,7 +324,11 @@ if __name__ == '__main__':
     parser.add_argument('--anchor-sign',type=int)
     parser.add_argument('--signature',action='store_true')
     parser.add_argument('--feedback',type=int)
+    parser.add_argument('--bad-anchor',action='store_true')
+    parser.add_argument('--switch-unary',action='store_true')
+    parser.add_argument('--shortest-anchor',action='store_true')
+    parser.add_argument('--context-reduce',action='store_true')
     args=parser.parse_args()
-    cnf=build(args.n,not args.general,args.faces,args.enhanced,args.max_cycle,args.copies,args.reduce,args.anchor,json.loads(args.near.read_text())['rows'] if args.near else None,args.distance,args.local_rank,args.base,args.anchor_sign,args.signature,args.feedback)
+    cnf=build(args.n,not args.general,args.faces,args.enhanced,args.max_cycle,args.copies,args.reduce,args.anchor,json.loads(args.near.read_text())['rows'] if args.near else None,args.distance,args.local_rank,args.base,args.anchor_sign,args.signature,args.feedback,args.bad_anchor,args.switch_unary,args.shortest_anchor,args.context_reduce)
     cnf.write(args.output)
     print(f'{args.n}: {cnf.variables} variables, {len(cnf.clauses)} clauses')
