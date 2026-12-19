@@ -16,4 +16,4 @@ A broader search allowing any negative quotient and using the incremental cycle 
 
 The strengthened dimension-ten case search has independently verified certificates for 16 of the 36 shortest-anchor cases, including additional cases obtained with positive closure and context reduction. See [the certificate manifest](../certificates-10-partial.json) for the exact options and hashes.
 
-The session was paused after the last three length-eight cases were independently certified. The pending symbolic runs for lengths three through seven were interrupted at the user’s request; no conclusion is drawn from their partial logs. No unattended search is running.
+The session was paused after the last three length-eight cases were independently certified. The pending symbolic runs for lengths three through seven were interrupted at the end of the research session; no conclusion is drawn from their partial logs. No unattended search is running.

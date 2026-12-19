@@ -1,0 +1,83 @@
+{
+  "version": "v0.4",
+  "project": {
+    "name": "Critical thresholds for the canonical sequence of discretised Luria-Delbrück mutation laws",
+    "description": "The adjacent-value crossing equations for the canonical sequence have unique positive thresholds which strictly decrease to zero. The sequence is strictly unimodal between successive thresholds and strictly decreasing above the first threshold.",
+    "authors": [
+      "Pragyaan Gaur"
+    ],
+    "responsible_maintainers": [
+      "Pragyaan Gaur"
+    ],
+    "license": "MIT"
+  },
+  "repository": {
+    "role": "substantive-development"
+  },
+  "classification": {
+    "arxiv": [
+      "math.PR",
+      "q-bio.PE"
+    ],
+    "msc2020": [
+      "60E07",
+      "92D25"
+    ]
+  },
+  "sources": [
+    {
+      "title": "Mutant Number Laws and Infinite Divisibility",
+      "authors": [
+        "Anthony G. Pakes"
+      ],
+      "type": "paper",
+      "id": "https://doi.org/10.3390/axioms11110584",
+      "location": "Conjecture following Theorem 1",
+      "relationship": "formalizes"
+    }
+  ],
+  "related_formalizations": [],
+  "status": {
+    "scope": "The full positive-threshold conjecture for the real canonical function. Supporting results identify the exact integer modes and sharp finite canonical-sequence criterion.",
+    "sorry_count": 0,
+    "sorry_in_definitions": 0,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "main_results": [
+      {
+        "declaration": "LuriaDelbruck.conjecture",
+        "file": "LuriaDelbruck/Proof.lean",
+        "sorry_count": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "comparator_config": "comparator.json"
+      }
+    ]
+  },
+  "automation": {
+    "methods": [
+      {
+        "method": "agent",
+        "models": [
+          "GPT-6"
+        ],
+        "framework": "Codex",
+        "tool_setup": "Assisted the mathematical argument, manuscript and Lean development, including mechanical checks."
+      }
+    ],
+    "notes": "The user directed the research. Independent human mathematical review is pending."
+  },
+  "fidelity": {
+    "divergences": "The Lean statement indexes adjacent crossings from zero and states the strict sequence inequalities. The probability-theoretic interpretation uses the published criterion."
+  },
+  "review": {
+    "status": "agent-reviewed",
+    "notes": "The mathematical statement was checked against the cited conjecture and the proof was replayed locally. Independent human review has not yet taken place."
+  }
+}

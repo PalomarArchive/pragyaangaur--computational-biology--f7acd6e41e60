@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 namespace LuriaDelbruck
 
@@ -16,5 +20,9 @@ def Conjecture : Prop :=
       (∀ n : ℕ, 1 ≤ n → n < i + 2 → psi g n < psi g (n + 1)) ∧
       (∀ n : ℕ, i + 2 ≤ n → psi g (n + 1) < psi g n)) ∧
     (∀ g, threshold 0 < g → ∀ n : ℕ, 1 ≤ n → psi g (n + 1) < psi g n)
+
+/-- The positive-threshold conjecture of Pakes. -/
+theorem conjecture : Conjecture := by
+  sorry
 
 end LuriaDelbruck

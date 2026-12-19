@@ -1,5 +1,9 @@
-import LuriaDelbruck.Crossing
-import LuriaDelbruck.Spatial
+module
+
+public import LuriaDelbruck.Crossing
+public import LuriaDelbruck.Spatial
+
+@[expose] public section
 
 open Real Set Filter
 namespace LuriaDelbruck

@@ -1,4 +1,8 @@
-import LuriaDelbruck.Proof
+module
+
+public import LuriaDelbruck.Proof
+
+@[expose] public section
 
 open Set Real
 namespace LuriaDelbruck

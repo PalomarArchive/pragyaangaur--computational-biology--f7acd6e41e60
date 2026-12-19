@@ -1,4 +1,8 @@
-import LuriaDelbruck.Statement
+module
+
+public import LuriaDelbruck.Statement
+
+@[expose] public section
 
 open Real Set Filter
 namespace LuriaDelbruck

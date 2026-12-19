@@ -1,0 +1,8 @@
+{
+  "challenge_module": "LuriaDelbruckChallenge",
+  "solution_module": "LuriaDelbruck",
+  "theorem_names": ["LuriaDelbruck.conjecture"],
+  "definition_names": ["LuriaDelbruck.psi", "LuriaDelbruck.Conjecture"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

@@ -19,15 +19,15 @@ The last two conclusions extend the range of Theorem 1(b) using Definition 2 and
 
 ## Proof and formal verification
 
-The [mathematical proof](proof.md) separates the dependence on the exponent from the dependence on the spatial argument. Strict concavity gives a unique positive crossing for every adjacent pair. The sign of the spatial derivative then gives the ordering and the limit of the crossings.
+The [mathematical proof](docs/proof.md) separates the dependence on the exponent from the dependence on the spatial argument. Strict concavity gives a unique positive crossing for every adjacent pair. The sign of the spatial derivative then gives the ordering and the limit of the crossings.
 
 | Lean file | Result |
 | --- | --- |
-| [Statement](../LuriaDelbruck/Statement.lean) | The conjecture, including the decreasing sequence above the first threshold. |
-| [Crossing](../LuriaDelbruck/Crossing.lean) | Existence, uniqueness through the sign rule, and strict concavity. |
-| [Spatial](../LuriaDelbruck/Spatial.lean) | The derivative sign and eventual strict decrease. |
-| [Proof](../LuriaDelbruck/Proof.lean) | `LuriaDelbruck.conjecture`, which proves the full statement. |
-| [Consequences](../LuriaDelbruck/Consequences.lean) | Exact maximizers at and between thresholds, and the finite canonical sequence criterion. |
+| [Statement](LuriaDelbruck/Statement.lean) | The conjecture, including the decreasing sequence above the first threshold. |
+| [Crossing](LuriaDelbruck/Crossing.lean) | Existence, uniqueness through the sign rule, and strict concavity. |
+| [Spatial](LuriaDelbruck/Spatial.lean) | The derivative sign and eventual strict decrease. |
+| [Proof](LuriaDelbruck/Proof.lean) | `LuriaDelbruck.conjecture`, which proves the full statement. |
+| [Consequences](LuriaDelbruck/Consequences.lean) | Exact maximizers at and between thresholds, and the finite canonical sequence criterion. |
 
 The proof uses Lean 4.36.0 and Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The five final theorems have been checked with only the standard axioms `propext`, `Classical.choice` and `Quot.sound`. The probability-theoretic interpretation uses the published criterion for discrete self-decomposability. The canonical sequence inequalities themselves are formalized in Lean.
 

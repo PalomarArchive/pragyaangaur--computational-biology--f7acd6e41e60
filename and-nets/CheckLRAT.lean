@@ -1,5 +1,9 @@
-import Std.Tactic.BVDecide.LRAT.Checker
-import Std.Tactic.BVDecide.LRAT.Parser
+module
+
+public import Std.Tactic.BVDecide.LRAT.Checker
+public import Std.Tactic.BVDecide.LRAT.Parser
+
+@[expose] public section
 
 open Std.Sat Std.Tactic.BVDecide.LRAT
 

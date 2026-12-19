@@ -1,4 +1,6 @@
-import LuriaDelbruck
+module
+
+public import LuriaDelbruck
 
 #print LuriaDelbruck.Conjecture
 #print axioms LuriaDelbruck.conjecture
